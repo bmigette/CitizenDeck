@@ -107,13 +107,35 @@ export interface WidgetItem {
   config?: Record<string, unknown>
 }
 
-export interface LayoutDoc {
-  id: string
-  name: string
-  kind: 'dashboard' | 'deck'
+/** What the player is doing, detected from telemetry. Tabs of a split layout follow it. */
+export type GameContext = 'menu' | 'foot' | 'vehicle' | 'quantum' | 'combat' | 'mining' | 'salvage'
+
+export const CONTEXTS: GameContext[] = ['foot', 'vehicle', 'quantum', 'combat', 'mining', 'salvage', 'menu']
+
+/** One grid of widgets. */
+export interface GridDoc {
   cols: number
   rowHeight: number
   items: WidgetItem[]
+}
+
+export interface TabDoc extends GridDoc {
+  id: string
+  /** Empty: the context name, translated. */
+  name: string
+  /** Shown automatically in this context; null for a tab you only open yourself. */
+  context: GameContext | null
+}
+
+export interface LayoutDoc extends GridDoc {
+  id: string
+  /** Empty: a built-in name, translated. */
+  name: string
+  /** split: context tabs on the left, the layout's own items (global info) on the right. */
+  kind: 'dashboard' | 'deck' | 'split'
+  tabs?: TabDoc[]
+  /** Width of the tabs side, in percent. */
+  split?: number
 }
 
 export interface ActionInfo {
@@ -128,6 +150,9 @@ export interface TradeSuggestion {
   buy_price: number
   sell_terminal: string
   sell_location: string
+  sell_body: string | null
+  sell_system: string | null
+  distance_gm: number | null
   sell_price: number
   margin: number
   scu: number | null
@@ -137,6 +162,7 @@ export interface TradeSuggestion {
 export interface TradeReport {
   location: string | null
   system: string | null
+  body: string | null
   terminals: string[]
   buys: TradeSuggestion[]
   sells: { commodity: string; terminal: string; price: number; vs_best: number }[]

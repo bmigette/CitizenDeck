@@ -94,8 +94,11 @@ fn lerp(a: f32, b: f32, x: f32) -> f32 {
 
 /// `t` loops over the scenario, `total` keeps growing (for slow drifts and noise).
 fn frame(seq: u64, t: f32, total: f32) -> TelemetryStreamResponse {
-    // Phases: docked -> take off + align -> quantum travel -> approach and land.
+    // Phases: on foot -> seated, docked -> take off + align -> quantum travel ->
+    // approach, a short fight in gunnery mode -> land.
+    let on_foot = t < 12.0;
     let docked = t < 35.0;
+    let combat = (103.0..113.0).contains(&t);
     let aligning = (35.0..50.0).contains(&t);
     let traveling = (50.0..95.0).contains(&t);
     let arriving = t >= 95.0;
@@ -177,7 +180,7 @@ fn frame(seq: u64, t: f32, total: f32) -> TelemetryStreamResponse {
             pwr: A::Nominal as i32,
             wpn: A::Nominal as i32,
             thr: A::Nominal as i32,
-            shld: if t > 60.0 && t < 70.0 { A::MinorFlashing } else { A::Nominal } as i32,
+            shld: if combat { A::MinorFlashing } else { A::Nominal } as i32,
             cool: A::Nominal as i32,
             qdrv: if aligning { A::MinorOn } else { A::Nominal } as i32,
             radr: A::Nominal as i32,
@@ -249,8 +252,8 @@ fn frame(seq: u64, t: f32, total: f32) -> TelemetryStreamResponse {
             shield_emitters: true,
         }),
         shields: Some(VehicleShields {
-            level: if t > 60.0 && t < 70.0 { 0.55 } else { 0.97 },
-            faces: if t > 60.0 && t < 70.0 {
+            level: if combat { 0.55 } else { 0.97 },
+            faces: if combat {
                 vec![0.42, 0.95, 0.71, 0.88]
             } else {
                 vec![0.98, 0.99, 0.97, 0.96]
@@ -302,10 +305,10 @@ fn frame(seq: u64, t: f32, total: f32) -> TelemetryStreamResponse {
             sequence: seq,
             game_time_unix_ms: 0,
         }),
-        vehicle: Some(VehicleFrame {
+        vehicle: (!on_foot).then_some(VehicleFrame {
             state: Some(vehicle),
         }),
-        weapons: Some(WeaponsFrame {
+        weapons: (!on_foot).then_some(WeaponsFrame {
             settings: Some(WeaponsSettings {
                 gimbals_locked: false,
                 staggered_fire: true,
@@ -362,11 +365,19 @@ fn frame(seq: u64, t: f32, total: f32) -> TelemetryStreamResponse {
                 intoxication_level: 0,
             }),
             state: Some(ActorState {
-                locomotion: 3,
+                locomotion: if on_foot { 1 } else { 3 },
                 crew_role: 1,
-                seat_name: "Pilot".to_owned(),
+                seat_name: if on_foot { String::new() } else { "Pilot".to_owned() },
                 uec_balance: 1_284_350 + (total / 10.0) as i64 * 250,
-                operator_mode: Some(if aligning || traveling { 8 } else { 2 }),
+                operator_mode: if on_foot {
+                    None
+                } else if combat {
+                    Some(3)
+                } else if aligning || traveling {
+                    Some(8)
+                } else {
+                    Some(2)
+                },
                 location: Some(ActorLocation {
                     hierarchy,
                     jurisdiction: Some(place("UEE", "United Empire of Earth")),

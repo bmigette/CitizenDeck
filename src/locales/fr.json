@@ -88,7 +88,8 @@
     "configure": "Configurer",
     "remove": "Retirer",
     "stacked": "Écran étroit : les widgets sont empilés. Modifiez cette disposition sur un écran plus large.",
-    "empty": "Cette disposition est vide. Cliquez sur « Modifier la disposition » pour ajouter des widgets."
+    "empty": "Cette disposition est vide. Cliquez sur « Modifier la disposition » pour ajouter des widgets.",
+    "split": "Écran scindé"
   },
   "pair": {
     "title": "Appairer cet appareil",
@@ -179,7 +180,8 @@
     "budget": "Budget {{value}}",
     "noTrade": "Aucune route rentable depuis ici.",
     "updated": "Prix UEX · {{when}}",
-    "vsBest": "{{pct}} du meilleur"
+    "vsBest": "{{pct}} du meilleur",
+    "distance": "Distance depuis ici"
   },
   "events": {
     "location": "Arrivée à {{text}}",
@@ -395,5 +397,33 @@
     "ping": "Ping",
     "packet_loss": "Perte de paquets",
     "server_fps": "IPS du serveur"
+  },
+  "context": {
+    "menu": "Menus",
+    "foot": "À pied",
+    "vehicle": "Vol",
+    "quantum": "Quantique",
+    "combat": "Combat",
+    "mining": "Minage",
+    "salvage": "Récupération"
+  },
+  "split": {
+    "tab": "Onglet",
+    "addTab": "Onglet",
+    "followsGame": "Correspond à ce que vous faites en jeu",
+    "followGame": "Suivre le jeu",
+    "tabName": "Nom de l’onglet",
+    "showWhen": "Afficher quand",
+    "manual": "Seulement si je l’ouvre",
+    "moveLeft": "Déplacer à gauche",
+    "moveRight": "Déplacer à droite",
+    "deleteTab": "Supprimer l’onglet",
+    "deleteTabConfirm": "Supprimer cet onglet et ses widgets ?",
+    "noTabs": "Aucun onglet : cliquez sur ✎ puis ＋ Onglet.",
+    "global": "Toujours visible",
+    "width": "Largeur des onglets"
+  },
+  "layoutNames": {
+    "command": "Commandement"
   }
 }

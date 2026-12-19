@@ -2,6 +2,10 @@
 //!
 //! Privacy: the whole price table is downloaded and filtered here. The player's location
 //! and telemetry are never sent to UEX.
+//!
+//! Distances: UEX gives the distance between two orbits only inside its route data, so a
+//! table of orbit-to-orbit distances is built once a week from the routes of every
+//! tradable commodity (no location in those requests either).
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -13,6 +17,7 @@ use serde::{Deserialize, Serialize};
 
 const API: &str = "https://api.uexcorp.uk/2.0";
 const REFRESH: Duration = Duration::from_secs(60 * 60);
+const DISTANCES_REFRESH: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Price {
@@ -39,6 +44,8 @@ pub struct Price {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Terminal {
     pub id: u32,
+    #[serde(default)]
+    pub id_orbit: u32,
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
@@ -74,6 +81,30 @@ pub struct Vehicle {
     pub scu: f64,
 }
 
+#[derive(Deserialize)]
+struct Commodity {
+    id: u32,
+    #[serde(default)]
+    is_buyable: u8,
+    #[serde(default)]
+    is_sellable: u8,
+}
+
+#[derive(Deserialize)]
+struct Route {
+    id_orbit_origin: u32,
+    id_orbit_destination: u32,
+    #[serde(default)]
+    distance: Option<f64>,
+}
+
+/// Orbit-to-orbit distances in gigameters.
+#[derive(Default, Serialize, Deserialize)]
+struct Distances {
+    fetched_unix: u64,
+    pairs: Vec<(u32, u32, f64)>,
+}
+
 #[derive(Default, Serialize, Deserialize)]
 struct Cache {
     fetched_unix: u64,
@@ -90,6 +121,9 @@ struct Envelope<T> {
 pub struct Uex {
     cache: RwLock<Arc<Cache>>,
     path: PathBuf,
+    distances: RwLock<Arc<HashMap<(u32, u32), f64>>>,
+    distances_unix: RwLock<u64>,
+    distances_path: PathBuf,
     http: reqwest::Client,
 }
 
@@ -100,6 +134,11 @@ pub struct TradeSuggestion {
     pub buy_price: f64,
     pub sell_terminal: String,
     pub sell_location: String,
+    /// Planet or moon of the place where to sell (None for a place in open space).
+    pub sell_body: Option<String>,
+    pub sell_system: Option<String>,
+    /// Travel distance from here, in gigameters, when UEX knows it.
+    pub distance_gm: Option<f64>,
     pub sell_price: f64,
     pub margin: f64,
     /// SCU you can carry and afford, when the cargo size or budget is known.
@@ -120,6 +159,8 @@ pub struct SellHere {
 pub struct TradeReport {
     pub location: Option<String>,
     pub system: Option<String>,
+    /// Planet or moon of the current place.
+    pub body: Option<String>,
     pub terminals: Vec<String>,
     pub buys: Vec<TradeSuggestion>,
     pub sells: Vec<SellHere>,
@@ -163,6 +204,15 @@ impl Terminal {
             .to_owned()
     }
 
+    /// The planet or moon the place belongs to.
+    fn body(&self) -> Option<String> {
+        self.moon_name
+            .as_deref()
+            .or(self.planet_name.as_deref())
+            .filter(|n| !n.is_empty())
+            .map(str::to_owned)
+    }
+
     fn matches(&self, wanted: &str) -> bool {
         if wanted.len() < 4 {
             return false;
@@ -186,9 +236,17 @@ impl Uex {
             .ok()
             .and_then(|b| serde_json::from_slice::<Cache>(&b).ok())
             .unwrap_or_default();
+        let distances_path = dir.join("uex-distances.json");
+        let distances = std::fs::read(&distances_path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Distances>(&b).ok())
+            .unwrap_or_default();
         Arc::new(Self {
             cache: RwLock::new(Arc::new(cache)),
             path,
+            distances_unix: RwLock::new(distances.fetched_unix),
+            distances: RwLock::new(Arc::new(pair_map(&distances.pairs))),
+            distances_path,
             http: reqwest::Client::builder()
                 .user_agent(concat!("SCCompanion/", env!("CARGO_PKG_VERSION")))
                 .timeout(Duration::from_secs(60))
@@ -202,11 +260,23 @@ impl Uex {
         let this = self.clone();
         tokio::spawn(async move {
             loop {
-                let age = crate::settings::now_unix().saturating_sub(this.cache.read().fetched_unix);
-                if age >= REFRESH.as_secs() {
+                let (fetched, outdated) = {
+                    let cache = this.cache.read();
+                    // Caches from before terminals kept their orbit have no distances.
+                    (cache.fetched_unix, cache.terminals.iter().all(|t| t.id_orbit == 0))
+                };
+                let age = crate::settings::now_unix().saturating_sub(fetched);
+                if age >= REFRESH.as_secs() || outdated {
                     match this.fetch().await {
                         Ok(()) => tracing::info!("UEX prices refreshed"),
                         Err(e) => tracing::warn!("UEX refresh failed: {e:#}"),
+                    }
+                }
+                let age = crate::settings::now_unix().saturating_sub(*this.distances_unix.read());
+                if age >= DISTANCES_REFRESH.as_secs() {
+                    match this.fetch_distances().await {
+                        Ok(n) => tracing::info!("UEX distances refreshed: {n} orbit pairs"),
+                        Err(e) => tracing::warn!("UEX distances refresh failed: {e:#}"),
                     }
                 }
                 tokio::time::sleep(Duration::from_secs(300)).await;
@@ -239,6 +309,52 @@ impl Uex {
         crate::settings::save_json(&self.path, &cache)?;
         *self.cache.write() = Arc::new(cache);
         Ok(())
+    }
+
+    /// Builds the orbit distance table from the routes of every tradable commodity.
+    /// About a hundred small requests, spaced out, once a week.
+    async fn fetch_distances(&self) -> anyhow::Result<usize> {
+        let commodities = self.get::<Commodity>("commodities").await?;
+        let mut pairs: HashMap<(u32, u32), f64> = HashMap::new();
+        let mut failures = 0;
+        for c in commodities.iter().filter(|c| c.is_buyable == 1 && c.is_sellable == 1) {
+            match self.get::<Route>(&format!("commodities_routes?id_commodity={}", c.id)).await {
+                Ok(routes) => {
+                    for r in routes {
+                        if let Some(d) = r.distance.filter(|d| *d >= 0.0) {
+                            pairs.insert(key(r.id_orbit_origin, r.id_orbit_destination), d);
+                        }
+                    }
+                }
+                Err(e) => {
+                    failures += 1;
+                    tracing::debug!("routes for commodity {}: {e:#}", c.id);
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(400)).await;
+        }
+        if pairs.is_empty() {
+            anyhow::bail!("no routes ({failures} requests failed)");
+        }
+        let table = Distances {
+            fetched_unix: crate::settings::now_unix(),
+            pairs: pairs.iter().map(|(&(a, b), &d)| (a, b, d)).collect(),
+        };
+        crate::settings::save_json(&self.distances_path, &table)?;
+        *self.distances_unix.write() = table.fetched_unix;
+        *self.distances.write() = Arc::new(pairs);
+        Ok(table.pairs.len())
+    }
+
+    /// Distance between two orbits in gigameters (0 within one orbit).
+    fn distance(&self, a: u32, b: u32) -> Option<f64> {
+        if a == 0 || b == 0 {
+            return None;
+        }
+        if a == b {
+            return Some(0.0);
+        }
+        self.distances.read().get(&key(a, b)).copied()
     }
 
     /// Cargo capacity of the ship, matched by name.
@@ -317,7 +433,9 @@ impl Uex {
             return report;
         }
         let system = here[0].star_system_name.clone();
+        let here_orbit = here[0].id_orbit;
         report.system = system.clone();
+        report.body = here[0].body();
         report.terminals = here.iter().filter_map(|t| t.name.clone()).collect();
         let here_ids: Vec<u32> = here.iter().map(|t| t.id).collect();
         let in_system = |id: &u32| {
@@ -351,23 +469,24 @@ impl Uex {
                 if margin <= 0.0 {
                     return None;
                 }
+                // Only with a known hold: a budget alone would suggest thousands of SCU.
                 let mut scu = cargo;
                 if let Some(budget) = budget.filter(|b| *b > 0.0) {
-                    let affordable = (budget / p.price_buy).floor();
-                    scu = Some(scu.map_or(affordable, |s| s.min(affordable)));
+                    scu = scu.map(|s| s.min((budget / p.price_buy).floor()));
                 }
                 if p.scu_buy > 0.0 {
                     scu = scu.map(|s| s.min(p.scu_buy));
                 }
+                let sell_at = terminals.get(&sell.id_terminal);
                 Some(TradeSuggestion {
                     commodity: p.commodity_name.clone(),
                     buy_terminal: p.terminal_name.clone(),
                     buy_price: p.price_buy,
                     sell_terminal: sell.terminal_name.clone(),
-                    sell_location: terminals
-                        .get(&sell.id_terminal)
-                        .map(|t| t.place())
-                        .unwrap_or_default(),
+                    sell_location: sell_at.map(|t| t.place()).unwrap_or_default(),
+                    sell_body: sell_at.and_then(|t| t.body()),
+                    sell_system: sell_at.and_then(|t| t.star_system_name.clone()),
+                    distance_gm: sell_at.and_then(|t| self.distance(here_orbit, t.id_orbit)),
                     sell_price: sell.price_sell,
                     margin,
                     profit: scu.map(|s| s * margin),
@@ -402,4 +521,12 @@ impl Uex {
         report.sells = sells;
         report
     }
+}
+
+fn key(a: u32, b: u32) -> (u32, u32) {
+    (a.min(b), a.max(b))
+}
+
+fn pair_map(pairs: &[(u32, u32, f64)]) -> HashMap<(u32, u32), f64> {
+    pairs.iter().map(|&(a, b, d)| (key(a, b), d)).collect()
 }

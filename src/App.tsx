@@ -1,22 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { api, connect, deleteLayout, pairCodeFromHash, saveLayout } from './api'
 import { Dashboard } from './components/Dashboard'
 import { PairScreen } from './components/PairScreen'
 import { SettingsDrawer, SetupBanner } from './components/Settings'
+import { AddWidget, SplitView } from './components/SplitView'
+import { newId, newItem } from './context'
 import { useStore } from './store'
-import type { LayoutDoc, WidgetItem } from './types'
-import { WIDGETS } from './widgets/registry'
+import type { LayoutDoc, TabDoc } from './types'
 
 const LAYOUT_KEY = 'scc.layout'
 
 function defaultLayoutId(layouts: LayoutDoc[]) {
   const w = window.innerWidth
-  const want = w < 700 ? 'deck' : w < 1200 ? 'tablet' : 'cockpit'
-  return layouts.find((l) => l.id === want)?.id ?? layouts[0]?.id
+  const wants = w < 700 ? ['deck'] : ['command', w < 1200 ? 'tablet' : 'cockpit']
+  for (const want of wants) if (layouts.some((l) => l.id === want)) return want
+  return layouts[0]?.id
 }
 
-const newId = () => Math.random().toString(36).slice(2, 10)
+/** The layout's name, or the translated name of a built-in layout. */
+function layoutName(l: LayoutDoc, t: TFunction) {
+  return l.name || t(`layoutNames.${l.id}`, { defaultValue: l.id })
+}
 
 function StatusPill() {
   const { t } = useTranslation()
@@ -89,20 +95,19 @@ export default function App() {
 
   const addWidget = (type: string) => {
     if (!layout) return
-    const def = WIDGETS.find((w) => w.type === type)!
-    const [w, h] = layout.kind === 'deck' ? (def.deckSize ?? [2, 2]) : def.size
-    const bottom = layout.items.reduce((m, i) => Math.max(m, i.y + i.h), 0)
-    const item: WidgetItem = { i: newId(), type, x: 0, y: bottom, w: Math.min(w, layout.cols), h }
-    update({ ...layout, items: [...layout.items, item] })
+    update({ ...layout, items: [...layout.items, newItem(layout, type, layout.kind === 'deck')] })
   }
 
   const createLayout = (kind: LayoutDoc['kind']) => {
-    const name = prompt(t('edit.name'), kind === 'deck' ? t('edit.deck') : t('edit.dashboard'))
+    const name = prompt(t('edit.name'), t(`edit.${kind}`))
     if (!name) return
+    const tab = (context: TabDoc['context']): TabDoc => ({ id: newId(), name: '', context, cols: 12, rowHeight: 40, items: [] })
     const doc: LayoutDoc =
       kind === 'deck'
         ? { id: newId(), name, kind, cols: 4, rowHeight: 96, items: [] }
-        : { id: newId(), name, kind, cols: 24, rowHeight: 40, items: [] }
+        : kind === 'split'
+          ? { id: newId(), name, kind, cols: 12, rowHeight: 40, split: 58, items: [], tabs: [tab('foot'), tab('vehicle')] }
+          : { id: newId(), name, kind, cols: 24, rowHeight: 40, items: [] }
     setLayouts([...layouts, doc])
     saveLayout(doc)
     selectLayout(doc.id)
@@ -111,13 +116,13 @@ export default function App() {
 
   const renameLayout = () => {
     if (!layout) return
-    const name = prompt(t('edit.name'), layout.name)
+    const name = prompt(t('edit.name'), layoutName(layout, t))
     if (name) update({ ...layout, name })
   }
 
   const duplicateLayout = () => {
     if (!layout) return
-    const doc = { ...layout, id: newId(), name: `${layout.name} 2`, items: layout.items.map((i) => ({ ...i })) }
+    const doc: LayoutDoc = structuredClone({ ...layout, id: newId(), name: `${layoutName(layout, t)} 2` })
     setLayouts([...layouts, doc])
     saveLayout(doc)
     selectLayout(doc.id)
@@ -150,7 +155,7 @@ export default function App() {
           <select className="layout-select" value={layout?.id ?? ''} onChange={(e) => selectLayout(e.target.value)} aria-label={t('app.layout')}>
             {layouts.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.name}
+                {layoutName(l, t)}
               </option>
             ))}
           </select>
@@ -165,14 +170,8 @@ export default function App() {
 
       {editing && layout && (
         <div className="edit-bar">
-          <select value="" onChange={(e) => e.target.value && addWidget(e.target.value)}>
-            <option value="">＋ {t('edit.addWidget')}</option>
-            {WIDGETS.map((w) => (
-              <option key={w.type} value={w.type}>
-                {t(`widgets.${w.type}`)}
-              </option>
-            ))}
-          </select>
+          {layout.kind !== 'split' && <AddWidget onAdd={addWidget} />}
+          <button onClick={() => createLayout('split')}>＋ {t('edit.split')}</button>
           <button onClick={() => createLayout('dashboard')}>＋ {t('edit.dashboard')}</button>
           <button onClick={() => createLayout('deck')}>＋ {t('edit.deck')}</button>
           <button onClick={renameLayout}>{t('edit.rename')}</button>
@@ -190,7 +189,16 @@ export default function App() {
 
       <main>
         <SetupBanner />
-        {layout && <Dashboard layout={layout} editing={editing} onChange={update} />}
+        {layout?.kind === 'split' && <SplitView key={layout.id} layout={layout} editing={editing} onChange={update} />}
+        {layout && layout.kind !== 'split' && (
+          <Dashboard
+            key={layout.id}
+            layout={layout}
+            deck={layout.kind === 'deck'}
+            editing={editing}
+            onChange={(items) => update({ ...layout, items })}
+          />
+        )}
       </main>
 
       {showSettings && <SettingsDrawer onClose={() => setShowSettings(false)} />}

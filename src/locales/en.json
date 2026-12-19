@@ -88,7 +88,8 @@
     "configure": "Configure",
     "remove": "Remove",
     "stacked": "Narrow screen: widgets are stacked. Edit this layout on a wider screen.",
-    "empty": "This layout is empty. Click “Edit layout” to add widgets."
+    "empty": "This layout is empty. Click “Edit layout” to add widgets.",
+    "split": "Split dashboard"
   },
   "pair": {
     "title": "Pair this device",
@@ -179,7 +180,8 @@
     "budget": "Budget {{value}}",
     "noTrade": "No profitable route from here.",
     "updated": "UEX prices · {{when}}",
-    "vsBest": "{{pct}} of best"
+    "vsBest": "{{pct}} of best",
+    "distance": "Distance from here"
   },
   "events": {
     "location": "Arrived at {{text}}",
@@ -293,5 +295,33 @@
     "v_transform_deploy": "Transform",
     "v_transform_retract": "Retract"
   },
-  "field": {}
+  "field": {},
+  "context": {
+    "menu": "Menus",
+    "foot": "On foot",
+    "vehicle": "Flight",
+    "quantum": "Quantum",
+    "combat": "Combat",
+    "mining": "Mining",
+    "salvage": "Salvage"
+  },
+  "split": {
+    "tab": "Tab",
+    "addTab": "Tab",
+    "followsGame": "Matches what you are doing in game",
+    "followGame": "Follow game",
+    "tabName": "Tab name",
+    "showWhen": "Show when",
+    "manual": "Only when I open it",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "deleteTab": "Delete tab",
+    "deleteTabConfirm": "Delete this tab and its widgets?",
+    "noTabs": "No tabs yet: click ✎ then ＋ Tab.",
+    "global": "Always visible",
+    "width": "Tabs width"
+  },
+  "layoutNames": {
+    "command": "Command"
+  }
 }

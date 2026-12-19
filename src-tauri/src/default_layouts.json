@@ -1,5 +1,407 @@
 [
  {
+  "id": "command",
+  "name": "",
+  "kind": "split",
+  "split": 58,
+  "cols": 12,
+  "rowHeight": 40,
+  "items": [
+   {
+    "i": "location-1",
+    "type": "location",
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "wallet-2",
+    "type": "wallet",
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "contract-3",
+    "type": "contract",
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 5
+   },
+   {
+    "i": "trade-4",
+    "type": "trade",
+    "x": 0,
+    "y": 10,
+    "w": 12,
+    "h": 9
+   },
+   {
+    "i": "events-5",
+    "type": "events",
+    "x": 0,
+    "y": 19,
+    "w": 12,
+    "h": 6
+   }
+  ],
+  "tabs": [
+   {
+    "id": "foot",
+    "name": "",
+    "context": "foot",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "vitals-6",
+      "type": "vitals",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "environment-7",
+      "type": "environment",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "clock-8",
+      "type": "clock",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "h": 3
+     },
+     {
+      "i": "performance-9",
+      "type": "performance",
+      "x": 0,
+      "y": 8,
+      "w": 12,
+      "h": 5
+     }
+    ]
+   },
+   {
+    "id": "flight",
+    "name": "",
+    "context": "vehicle",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "ship-11",
+      "type": "ship",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "flight-12",
+      "type": "flight",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6
+     },
+     {
+      "i": "shields-13",
+      "type": "shields",
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "annunciators-14",
+      "type": "annunciators",
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "fuel-15",
+      "type": "fuel",
+      "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "power-16",
+      "type": "power",
+      "x": 0,
+      "y": 13,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "ifcs-17",
+      "type": "ifcs",
+      "x": 6,
+      "y": 14,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "weapons-18",
+      "type": "weapons",
+      "x": 0,
+      "y": 18,
+      "w": 6,
+      "h": 4
+     }
+    ]
+   },
+   {
+    "id": "quantum",
+    "name": "",
+    "context": "quantum",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "quantum-19",
+      "type": "quantum",
+      "x": 0,
+      "y": 0,
+      "w": 7,
+      "h": 6
+     },
+     {
+      "i": "fuel-20",
+      "type": "fuel",
+      "x": 7,
+      "y": 0,
+      "w": 5,
+      "h": 6
+     },
+     {
+      "i": "ship-21",
+      "type": "ship",
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "annunciators-22",
+      "type": "annunciators",
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "shields-23",
+      "type": "shields",
+      "x": 0,
+      "y": 11,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "vitals-24",
+      "type": "vitals",
+      "x": 6,
+      "y": 11,
+      "w": 6,
+      "h": 8
+     }
+    ]
+   },
+   {
+    "id": "combat",
+    "name": "",
+    "context": "combat",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "shields-25",
+      "type": "shields",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "weapons-26",
+      "type": "weapons",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "annunciators-27",
+      "type": "annunciators",
+      "x": 6,
+      "y": 4,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "ship-28",
+      "type": "ship",
+      "x": 0,
+      "y": 8,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "power-29",
+      "type": "power",
+      "x": 6,
+      "y": 8,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "ifcs-30",
+      "type": "ifcs",
+      "x": 0,
+      "y": 13,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "flight-31",
+      "type": "flight",
+      "x": 6,
+      "y": 13,
+      "w": 6,
+      "h": 6
+     }
+    ]
+   },
+   {
+    "id": "mining",
+    "name": "",
+    "context": "mining",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "ship-32",
+      "type": "ship",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "power-33",
+      "type": "power",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "annunciators-34",
+      "type": "annunciators",
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "fuel-35",
+      "type": "fuel",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "shields-36",
+      "type": "shields",
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "environment-37",
+      "type": "environment",
+      "x": 6,
+      "y": 9,
+      "w": 6,
+      "h": 4
+     }
+    ]
+   },
+   {
+    "id": "salvage",
+    "name": "",
+    "context": "salvage",
+    "cols": 12,
+    "rowHeight": 40,
+    "items": [
+     {
+      "i": "ship-38",
+      "type": "ship",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "power-39",
+      "type": "power",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 5
+     },
+     {
+      "i": "annunciators-40",
+      "type": "annunciators",
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "fuel-41",
+      "type": "fuel",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "h": 4
+     },
+     {
+      "i": "shields-42",
+      "type": "shields",
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 8
+     },
+     {
+      "i": "environment-43",
+      "type": "environment",
+      "x": 6,
+      "y": 9,
+      "w": 6,
+      "h": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "cockpit",
   "name": "Cockpit",
   "kind": "dashboard",

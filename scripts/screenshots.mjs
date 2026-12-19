@@ -26,13 +26,15 @@ if (!browserPath) throw new Error('No Edge or Chrome found: set BROWSER')
 
 // name, query, [width, height, mobile], demo phase window in seconds [from, to)
 const SHOTS = [
-  ['cockpit-docked', '?layout=cockpit&lang=en', [1600, 1320, false], [14, 30]],
-  ['cockpit-quantum', '?layout=cockpit&lang=en', [1600, 1320, false], [63, 69]],
-  ['cockpit-fr', '?layout=cockpit&lang=fr', [1600, 1320, false], [72, 90]],
-  ['tablet', '?layout=tablet&lang=en', [1024, 1366, true], [14, 30]],
-  ['phone-deck', '?layout=deck&lang=en', [430, 932, true], [14, 30]],
+  ['command-foot', '?layout=command&lang=en', [1600, 1100, false], [5, 11]],
+  ['command-docked', '?layout=command&lang=en', [1600, 1100, false], [17, 30]],
+  ['command-quantum', '?layout=command&lang=en', [1600, 1100, false], [63, 69]],
+  ['command-combat', '?layout=command&lang=en', [1600, 1100, false], [105, 112]],
+  ['command-fr', '?layout=command&lang=fr', [1600, 1100, false], [72, 90]],
+  ['tablet', '?layout=command&lang=en', [1024, 1366, true], [17, 30]],
+  ['phone-deck', '?layout=deck&lang=en', [430, 932, true], [17, 30]],
   ['phone-dashboard', '?layout=tablet&lang=fr', [430, 932, true], [72, 90]],
-  ['edit-mode', '?layout=cockpit&lang=en&edit=1', [1600, 900, false], [14, 30]],
+  ['edit-mode', '?layout=command&lang=en&edit=1', [1600, 900, false], [17, 30]],
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api'
 import { fieldLabel } from '../format'
 import { useStore } from '../store'
-import type { ActionInfo, LayoutDoc, WidgetItem } from '../types'
+import type { ActionInfo, GridDoc, WidgetItem } from '../types'
 import { WIDGET_BY_TYPE, type WidgetDef } from '../widgets/registry'
 
 const MARGIN = 10
@@ -62,19 +62,22 @@ function Panel({
   )
 }
 
+/** A grid of widgets: a whole dashboard or deck, or one side of a split layout. */
 export function Dashboard({
   layout,
+  deck = false,
   editing,
   onChange,
 }: {
-  layout: LayoutDoc
+  layout: GridDoc
+  deck?: boolean
   editing: boolean
-  onChange: (layout: LayoutDoc) => void
+  onChange: (items: WidgetItem[]) => void
 }) {
   const { t } = useTranslation()
   const { width, containerRef, mounted } = useContainerWidth()
   const [configuring, setConfiguring] = useState<WidgetItem | null>(null)
-  const isDeck = layout.kind === 'deck'
+  const isDeck = deck
   const stacked = !isDeck && width > 0 && width < 640 && layout.cols > 8
 
   const rowHeight = isDeck
@@ -107,18 +110,17 @@ export function Dashboard({
   const persist = (next: Layout) => {
     if (stacked) return
     const byId = new Map(next.map((l) => [l.i, l]))
-    onChange({
-      ...layout,
-      items: layout.items.map((i) => {
+    onChange(
+      layout.items.map((i) => {
         const l = byId.get(i.i)
         return l ? { ...i, x: l.x, y: l.y, w: l.w, h: l.h } : i
       }),
-    })
+    )
   }
 
-  const remove = (id: string) => onChange({ ...layout, items: layout.items.filter((i) => i.i !== id) })
+  const remove = (id: string) => onChange(layout.items.filter((i) => i.i !== id))
   const saveConfig = (item: WidgetItem) => {
-    onChange({ ...layout, items: layout.items.map((i) => (i.i === item.i ? item : i)) })
+    onChange(layout.items.map((i) => (i.i === item.i ? item : i)))
     setConfiguring(null)
   }
 

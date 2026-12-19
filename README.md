@@ -10,18 +10,20 @@
   English · Français
 </p>
 
-![Cockpit dashboard during a quantum jump](docs/screenshots/cockpit-quantum.png)
+![Command layout during a quantum jump: the Quantum tab opened by itself](docs/screenshots/command-quantum.png)
 
 ## Features
+
+- **Screens that follow the game**: the Command layout puts context tabs on the left (On foot, Flight, Quantum, Combat, Mining, Salvage) and always-visible information on the right (location, wallet, contract, trade, events). The tab matching what you are doing opens by itself: board your ship and Flight opens, start a quantum jump and Quantum opens, switch to gunnery mode and Combat opens.
 
 - **Live ship status**: hull, shield faces, power systems, warning panel (master caution), flight instruments, fuel and boost, weapons and countermeasures, flight assists.
 - **Player status**: health, blood oxygen, hunger, thirst, body temperature, heart rate, environment (helmet needed?), CrimeStat, jurisdiction, armistice zone.
 - **Wallet**: aUEC balance, gain or loss this session, and aUEC per hour.
 - **Tracked contract**: title, giver, current objective, progress and time left.
 - **Quantum travel**: destination, ETA, distance left, spool and calibration.
-- **Trade suggestions**: when you dock, land, or set a quantum route, it shows the most profitable commodities to buy there and where to sell them, sized to your ship's cargo and your wallet (prices from [UEX Corp](https://uexcorp.space)).
+- **Trade suggestions**: when you dock, land, or set a quantum route, it shows the most profitable commodities to buy there and where to sell them (place, planet or moon, system and distance), sized to your ship's cargo and your wallet (prices from [UEX Corp](https://uexcorp.space)).
 - **Event log**: arrivals, quantum jumps, contract progress, deaths and CrimeStat, shared by every device.
-- **Customizable layouts**: drag and resize widgets, add or remove them, and keep several layouts (cockpit, tablet, deck…). Widgets adapt their content to their size.
+- **Customizable layouts**: drag and resize widgets, add or remove them, and keep several layouts (Command, cockpit, tablet, deck…). Widgets adapt their content to their size.
 - **Phone and tablet remote**: open the same dashboards on any device on your home network, with Stream Deck–style buttons (landing gear, doors, lights, power, flight assists…). A layout edited on one device updates on all of them.
 - **Zero configuration**: finds the game automatically (RSI Launcher data, common install folders) and turns telemetry on in `user.cfg` for you, after asking.
 - **Localized**: English and French, following your system language. Numbers, dates and units use your locale.
@@ -29,9 +31,13 @@
 
 ## Screenshots
 
-| Docked at a station, with trade suggestions | En français |
+| On foot | Docked: Flight tab, trade suggestions |
 |---|---|
-| ![Docked](docs/screenshots/cockpit-docked.png) | ![French](docs/screenshots/cockpit-fr.png) |
+| ![On foot](docs/screenshots/command-foot.png) | ![Docked](docs/screenshots/command-docked.png) |
+
+| Combat: gunnery mode opens the Combat tab | En français |
+|---|---|
+| ![Combat](docs/screenshots/command-combat.png) | ![French](docs/screenshots/command-fr.png) |
 
 | Tablet | Phone: button deck | Phone: dashboard |
 |---|---|---|
@@ -85,13 +91,30 @@ If the game is somewhere unusual, pick the channel folder in **Settings › Game
 
 Each device keeps its own token. You can revoke a device at any time in the same settings section.
 
+### Context tabs
+
+Each tab of a split layout has a **Show when** setting. SC Companion detects the context from telemetry:
+
+| Context | Detected when |
+|---|---|
+| On foot | you are not seated in a vehicle (EVA included) |
+| Flight | you are seated in a vehicle |
+| Quantum | the quantum drive is aligning or traveling |
+| Combat | your seat is in gunnery, turret or missile mode |
+| Mining | your seat is in mining mode |
+| Salvage | your seat is in salvage mode |
+| Menus | no character is loaded, or a game menu is open |
+
+When no tab is made for Quantum, Combat, Mining or Salvage, the Flight tab shows. Click any tab to look at it: it stays open until the context changes, or click **↺ Follow game**. A green dot marks the tab that matches the game. The telemetry has no mining laser or salvage beam data yet, so the Mining and Salvage tabs start with ship, power and shield widgets; add whatever you like.
+
 ### Layouts and widgets
 
 Click **✎** to edit the current layout:
 
 - drag widgets by their body and resize them from the bottom-right corner;
 - **⚙** configures a widget (for example, which action a button sends or which value a tile shows), and **✕** removes it;
-- **＋ Add widget** adds any of the 21 widgets; **＋ Dashboard** and **＋ Button deck** create layouts.
+- **＋ Add widget** adds any of the 21 widgets; **＋ Split dashboard**, **＋ Dashboard** and **＋ Button deck** create layouts;
+- in a split layout, each side has its own **＋ Add widget**; **＋ Tab** adds a tab, and the bar above a tab sets its name, when it shows, its order, and the width of the tabs side.
 
 Layouts are stored on the PC (`%APPDATA%\SCCompanion\layouts.json`), so you can edit them from any device and they update everywhere. Each device remembers which layout it shows.
 
@@ -101,10 +124,10 @@ Available widgets: Ship, Shields & hull, Power, Warning panel, Flight, Landing a
 
 When you are at a station, city or outpost (or quantum-traveling to one), the Trade widget matches the place to UEX commodity terminals and lists:
 
-- **Buy here, sell there**: the best margin per SCU, with the best place in the same system to sell, and the profit for a full hold. Cargo size comes from your ship (UEX vehicle data); purchases are limited to your wallet. You can override the cargo size in **Settings › Trading**.
+- **Buy here, sell there**: the best margin per SCU, with the best place in the same system to sell (with its planet or moon, system and distance from you), and the profit for a full hold. Cargo size comes from your ship (UEX vehicle data); purchases are limited to your wallet. You can override the cargo size in **Settings › Trading**.
 - **Best prices to sell here**: the commodities this place buys at the best price in the system.
 
-SC Companion downloads the whole UEX price table every hour and does the matching on your PC. **Your location is never sent to UEX.**
+SC Companion downloads the whole UEX price table every hour, and a table of distances between orbits once a week, and does the matching on your PC. **Your location is never sent to UEX.**
 
 ## Privacy, security and fair play
 
@@ -151,13 +174,14 @@ src-tauri/src/
   telemetry.rs   telemetry task (live or demo), game actions
   snapshot.rs    frames → JSON with CIG's field catalog
   events.rs      event log
-  uex.rs         UEX price cache and trade suggestions
-  layouts.rs     layout store (+ default_layouts.json)
+  uex.rs         UEX prices, orbit distances, trade suggestions
+  layouts.rs     layout store (+ default_layouts.json, new defaults merged once)
   server.rs      HTTP/WebSocket API, pairing, access control
   demo.rs        demo trip generator
 src/
   widgets/       all widgets and the widget registry
-  components/    dashboard grid, settings, pairing
+  components/    dashboard grid, split view and tabs, settings, pairing
+  context.ts     game context detection (on foot, flight, quantum, combat…)
   locales/       en.json, fr.json
 ```
 

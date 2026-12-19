@@ -261,6 +261,123 @@ main {
   color: var(--text-dim);
 }
 
+/* ---------------------------------------------------------------- split layout */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split, 58%)) minmax(0, 1fr);
+  align-items: start;
+}
+.split-pane {
+  min-width: 0;
+}
+.split-tabs {
+  border-right: 1px solid rgba(23, 66, 90, 0.6);
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split-tabs {
+    border-right: none;
+  }
+}
+
+.tabbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: linear-gradient(var(--bg) 70%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px 8px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+}
+.tab:hover:not(:disabled) {
+  color: var(--text);
+  background: rgba(95, 215, 255, 0.06);
+}
+.tab.active {
+  color: var(--accent);
+  background: linear-gradient(rgba(95, 215, 255, 0.16), rgba(95, 215, 255, 0.04));
+  border-color: var(--line-bright);
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+  animation: blink 2s ease-in-out infinite;
+}
+.tab-add,
+.tab-follow {
+  color: var(--amber);
+  letter-spacing: 0.08em;
+}
+
+.pane-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px 0;
+  padding: 6px 8px;
+  border: 1px dashed rgba(245, 165, 36, 0.45);
+  background: rgba(245, 165, 36, 0.05);
+}
+.pane-tools .spacer {
+  flex: 1;
+}
+.pane-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.tab-name {
+  width: 160px;
+}
+
 /* ---------------------------------------------------------------- panels */
 
 .dashboard {
@@ -1071,8 +1188,33 @@ main {
   margin: 0 5px;
 }
 .trade-table .route .dest {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  margin-right: 6px;
+  line-height: 1.15;
+}
+.trade-table .route .dest-name {
   color: var(--text);
-  margin-right: 5px;
+}
+.trade-table .route .dest-where,
+.trade-where {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.trade-where {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 12px;
+  margin-top: 1px;
+}
+.trade-table .distance {
+  font-family: var(--font-num);
+  color: var(--accent);
+  text-align: right;
 }
 .trade-table .price {
   font-family: var(--font-num);
@@ -1090,7 +1232,8 @@ main {
   text-align: right;
 }
 @container (max-width: 420px) {
-  .trade-table .route .price {
+  .trade-table .route .price,
+  .trade-table .route .dest-where {
     display: none;
   }
 }

@@ -118,7 +118,10 @@ export function TradeWidget({ config }: WidgetProps) {
   return (
     <div className="w-trade">
       <div className="trade-head">
-        <span className="trade-place">{t(heading ? 'trade.heading' : 'trade.at', { place: report.location })}</span>
+        <span className="trade-place">
+          {t(heading ? 'trade.heading' : 'trade.at', { place: report.location })}
+          <span className="trade-where">{[report.body, report.system].filter(Boolean).join(' · ')}</span>
+        </span>
         <span className="muted">
           {report.cargo_scu ? t('trade.cargo', { scu: fmtNumber(report.cargo_scu, i18n.language) }) : ''}
           {budget ? ` · ${t('trade.budget', { value: fmtCompact(budget, i18n.language) })}` : ''}
@@ -136,8 +139,16 @@ export function TradeWidget({ config }: WidgetProps) {
                 <td className="route">
                   <span className="price">{money(b.buy_price)}</span>
                   <span className="arrow">→</span>
-                  <span className="dest">{b.sell_location}</span>
+                  <span className="dest">
+                    <span className="dest-name">{b.sell_location}</span>
+                    <span className="dest-where">
+                      {[b.sell_body !== b.sell_location ? b.sell_body : null, b.sell_system].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
                   <span className="price">{money(b.sell_price)}</span>
+                </td>
+                <td className="distance" title={t('trade.distance')}>
+                  {b.distance_gm == null ? '—' : b.distance_gm < 1 ? '< 1 Gm' : `${fmtNumber(b.distance_gm, i18n.language)} Gm`}
                 </td>
                 <td className="margin">
                   +{money(b.margin)}
