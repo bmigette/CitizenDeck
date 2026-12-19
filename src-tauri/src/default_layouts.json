@@ -1,0 +1,431 @@
+[
+ {
+  "id": "cockpit",
+  "name": "Cockpit",
+  "kind": "dashboard",
+  "cols": 24,
+  "rowHeight": 40,
+  "items": [
+   {
+    "i": "ship",
+    "type": "ship",
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "location",
+    "type": "location",
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "wallet",
+    "type": "wallet",
+    "x": 12,
+    "y": 0,
+    "w": 5,
+    "h": 5
+   },
+   {
+    "i": "contract",
+    "type": "contract",
+    "x": 17,
+    "y": 0,
+    "w": 7,
+    "h": 5
+   },
+   {
+    "i": "shields",
+    "type": "shields",
+    "x": 0,
+    "y": 5,
+    "w": 6,
+    "h": 8
+   },
+   {
+    "i": "flight",
+    "type": "flight",
+    "x": 6,
+    "y": 5,
+    "w": 6,
+    "h": 6
+   },
+   {
+    "i": "trade",
+    "type": "trade",
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 9
+   },
+   {
+    "i": "ann",
+    "type": "annunciators",
+    "x": 6,
+    "y": 11,
+    "w": 6,
+    "h": 4
+   },
+   {
+    "i": "power",
+    "type": "power",
+    "x": 0,
+    "y": 13,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "fuel",
+    "type": "fuel",
+    "x": 6,
+    "y": 15,
+    "w": 6,
+    "h": 4
+   },
+   {
+    "i": "quantum",
+    "type": "quantum",
+    "x": 12,
+    "y": 14,
+    "w": 6,
+    "h": 6
+   },
+   {
+    "i": "vitals",
+    "type": "vitals",
+    "x": 18,
+    "y": 14,
+    "w": 6,
+    "h": 6
+   },
+   {
+    "i": "weapons",
+    "type": "weapons",
+    "x": 0,
+    "y": 18,
+    "w": 6,
+    "h": 4
+   },
+   {
+    "i": "ifcs",
+    "type": "ifcs",
+    "x": 6,
+    "y": 19,
+    "w": 6,
+    "h": 5
+   },
+   {
+    "i": "events",
+    "type": "events",
+    "x": 12,
+    "y": 20,
+    "w": 12,
+    "h": 5
+   }
+  ]
+ },
+ {
+  "id": "tablet",
+  "name": "Tablet",
+  "kind": "dashboard",
+  "cols": 12,
+  "rowHeight": 40,
+  "items": [
+   {
+    "i": "location",
+    "type": "location",
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   {
+    "i": "wallet",
+    "type": "wallet",
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   {
+    "i": "quantum",
+    "type": "quantum",
+    "x": 0,
+    "y": 4,
+    "w": 6,
+    "h": 6
+   },
+   {
+    "i": "contract",
+    "type": "contract",
+    "x": 6,
+    "y": 4,
+    "w": 6,
+    "h": 6
+   },
+   {
+    "i": "trade",
+    "type": "trade",
+    "x": 0,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   {
+    "i": "shields",
+    "type": "shields",
+    "x": 0,
+    "y": 18,
+    "w": 6,
+    "h": 7
+   },
+   {
+    "i": "vitals",
+    "type": "vitals",
+    "x": 6,
+    "y": 18,
+    "w": 6,
+    "h": 7
+   }
+  ]
+ },
+ {
+  "id": "deck",
+  "name": "Deck",
+  "kind": "deck",
+  "cols": 4,
+  "rowHeight": 96,
+  "items": [
+   {
+    "i": "gear",
+    "type": "button",
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_toggle_landing_system",
+     "color": "#f5a524"
+    }
+   },
+   {
+    "i": "doors",
+    "type": "button",
+    "x": 1,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_toggle_all_doors"
+    }
+   },
+   {
+    "i": "locks",
+    "type": "button",
+    "x": 2,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_toggle_all_doorlocks"
+    }
+   },
+   {
+    "i": "lights",
+    "type": "button",
+    "x": 3,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_lights"
+    }
+   },
+   {
+    "i": "pwr_shields",
+    "type": "button",
+    "x": 0,
+    "y": 1,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_power_toggle_shields",
+     "color": "#3ddc97"
+    }
+   },
+   {
+    "i": "pwr_weapons",
+    "type": "button",
+    "x": 1,
+    "y": 1,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_power_toggle_weapons",
+     "color": "#ff6b3d"
+    }
+   },
+   {
+    "i": "pwr_engines",
+    "type": "button",
+    "x": 2,
+    "y": 1,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_power_toggle_thrusters",
+     "color": "#3ddc97"
+    }
+   },
+   {
+    "i": "pwr_all",
+    "type": "button",
+    "x": 3,
+    "y": 1,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_power_toggle",
+     "color": "#3ddc97"
+    }
+   },
+   {
+    "i": "decouple",
+    "type": "button",
+    "x": 0,
+    "y": 2,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_ifcs_vector_decoupling_toggle"
+    }
+   },
+   {
+    "i": "gsafe",
+    "type": "button",
+    "x": 1,
+    "y": 2,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_ifcs_toggle_gforce_safety"
+    }
+   },
+   {
+    "i": "limiter",
+    "type": "button",
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_ifcs_speed_limiter_toggle"
+    }
+   },
+   {
+    "i": "vtol",
+    "type": "button",
+    "x": 3,
+    "y": 2,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_vtol_toggle"
+    }
+   },
+   {
+    "i": "f_h2",
+    "type": "field",
+    "x": 0,
+    "y": 3,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "field": "h2_fuel"
+    }
+   },
+   {
+    "i": "f_qt",
+    "type": "field",
+    "x": 1,
+    "y": 3,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "field": "qt_fuel"
+    }
+   },
+   {
+    "i": "f_shields",
+    "type": "field",
+    "x": 2,
+    "y": 3,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "field": "shields"
+    }
+   },
+   {
+    "i": "f_hull",
+    "type": "field",
+    "x": 3,
+    "y": 3,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "field": "hull"
+    }
+   },
+   {
+    "i": "ping",
+    "type": "button",
+    "x": 0,
+    "y": 4,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_invoke_ping",
+     "color": "#f5a524"
+    }
+   },
+   {
+    "i": "nv",
+    "type": "button",
+    "x": 1,
+    "y": 4,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_light_amplification_toggle"
+    }
+   },
+   {
+    "i": "gimbals",
+    "type": "button",
+    "x": 2,
+    "y": 4,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_weapon_gimbals_state_toggle"
+    }
+   },
+   {
+    "i": "scm",
+    "type": "button",
+    "x": 3,
+    "y": 4,
+    "w": 1,
+    "h": 1,
+    "config": {
+     "action": "v_master_mode_set_scm"
+    }
+   }
+  ]
+ }
+]

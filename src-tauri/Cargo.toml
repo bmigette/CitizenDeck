@@ -1,0 +1,50 @@
+[package]
+name = "sc-companion"
+version = "0.1.0"
+description = "Star Citizen companion dashboard powered by the official game telemetry"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "sc-companion"
+path = "src/main.rs"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+# Official Star Citizen SDK crates (CIG). Pin the tag to the game release.
+sc-telemetry-proto = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-telemetry-client = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-field-catalog = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["ws"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip"] }
+rust-embed = "8"
+mime_guess = "2"
+parking_lot = "0.12"
+regex = "1"
+rand = "0.9"
+sha2 = "0.10"
+hex = "0.4"
+dirs = "6"
+local-ip-address = "0.6"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

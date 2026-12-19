@@ -1,0 +1,12 @@
+{
+  "name": "SC Companion",
+  "short_name": "SC Companion",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#03080e",
+  "theme_color": "#03080e",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

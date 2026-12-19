@@ -1,0 +1,149 @@
+// Shapes sent by the Rust backend (see src-tauri/src).
+
+export interface Reading {
+  /** Display text from CIG's field catalog (English, with unit). */
+  x: string
+  /** Number in display units. */
+  n?: number
+  /** Gauge maximum. */
+  m?: number
+  b?: boolean
+  /** Enum member, or "NI" for a setting the ship doesn't have. */
+  e?: string
+  s?: string
+  /** warning | danger | critical */
+  l?: 'warning' | 'danger' | 'critical'
+}
+
+export interface FieldInfo {
+  id: string
+  label: string
+  long_label: string | null
+  unit: string | null
+  kind: 'scalar' | 'ratio' | 'gauge' | 'enum' | 'bool' | 'count'
+  precision: number | null
+  textual: boolean
+  states: string[]
+  toggle: string | null
+  invert: boolean
+}
+
+export interface Place {
+  id: string
+  name: string
+}
+
+export interface LocationInfo {
+  hierarchy: Place[]
+  jurisdiction: Place | null
+  armistice: boolean
+}
+
+export interface QuantumInfo {
+  state: string
+  destination: Place | null
+  eta_seconds: number | null
+  remaining_m: number | null
+  spool: number
+  calibration: number
+}
+
+export interface ContractInfo {
+  revision: number
+  id: string
+  title: string
+  giver: string
+  objective: string | null
+  completed: number
+  total: number
+  ends_at_unix_ms: number | null
+}
+
+export interface Channel {
+  name: string
+  path: string
+  log_age_secs: number | null
+}
+
+export interface StateView {
+  version: string
+  status: {
+    mode: 'live' | 'demo' | 'needs_setup'
+    connection: 'connecting' | 'connected' | 'disconnected' | 'unauthenticated'
+    last_error: string | null
+    addr: string | null
+  }
+  game: {
+    channels: Channel[]
+    selected: Channel | null
+    user_cfg: {
+      exists: boolean
+      telemetry_enabled: boolean
+      passphrase_set: boolean
+      actions_enabled: boolean
+    }
+    log_addr: string | null
+    running: boolean
+  }
+  demo: boolean
+  manual_passphrase: boolean
+  channel_override: string | null
+  cargo_scu: number | null
+  remote: {
+    enabled: boolean
+    port: number
+    url: string | null
+    devices: { id: string; name: string; created_unix: number; last_seen_unix: number }[]
+  }
+}
+
+export interface WidgetItem {
+  i: string
+  type: string
+  x: number
+  y: number
+  w: number
+  h: number
+  config?: Record<string, unknown>
+}
+
+export interface LayoutDoc {
+  id: string
+  name: string
+  kind: 'dashboard' | 'deck'
+  cols: number
+  rowHeight: number
+  items: WidgetItem[]
+}
+
+export interface ActionInfo {
+  name: string
+  category: string
+  holdable: boolean
+}
+
+export interface TradeSuggestion {
+  commodity: string
+  buy_terminal: string
+  buy_price: number
+  sell_terminal: string
+  sell_location: string
+  sell_price: number
+  margin: number
+  scu: number | null
+  profit: number | null
+}
+
+export interface TradeReport {
+  location: string | null
+  system: string | null
+  terminals: string[]
+  buys: TradeSuggestion[]
+  sells: { commodity: string; terminal: string; price: number; vs_best: number }[]
+  cargo_scu: number | null
+  ship: string | null
+  updated_unix: number
+  ready: boolean
+}
+
+export type Access = 'local' | 'device' | 'anonymous'

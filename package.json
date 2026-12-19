@@ -1,0 +1,41 @@
+{
+  "name": "sccompanion",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "tauri": "tauri",
+    "app": "tauri dev",
+    "release": "tauri build",
+    "demo": "npm run build && cargo run --manifest-path src-tauri/Cargo.toml -- --headless --demo",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/rajdhani": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
+    "i18next": "^27.2.15",
+    "i18next-browser-languagedetector": "^8.3.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-grid-layout": "^3.1.0",
+    "react-i18next": "^18.0.4",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  },
+  "description": "Star Citizen companion: live dashboards and a remote button deck powered by the official game telemetry",
+  "license": "MIT"
+}
