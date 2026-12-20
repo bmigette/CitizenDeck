@@ -116,6 +116,8 @@ pub fn router(app: SharedApp) -> Router {
         .route("/api/pair/start", post(pair_start))
         .route("/api/pair/claim", post(pair_claim))
         .route("/api/devices/{id}", delete(device_delete))
+        .route("/api/update/check", post(update_check))
+        .route("/api/update/open", post(update_open))
         .route("/ws", get(ws))
         .fallback(static_file)
         .with_state(app)
@@ -444,6 +446,35 @@ async fn device_delete(
     app.settings.write().remote.devices.retain(|d| d.id != id);
     app.save_settings();
     app.broadcast_state();
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+async fn update_check(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> ApiResult {
+    guard!(app, peer, headers, Access::Local);
+    match app.check_update().await {
+        Ok(update) => Ok(Json(json!({ "update": update })).into_response()),
+        Err(e) => Err(fail(StatusCode::BAD_GATEWAY, &e.to_string())),
+    }
+}
+
+async fn update_open(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> ApiResult {
+    guard!(app, peer, headers, Access::Local);
+    let url = app
+        .update
+        .read()
+        .as_ref()
+        .map(|u| u.url.clone())
+        .ok_or_else(|| fail(StatusCode::NOT_FOUND, "no_update"))?;
+    crate::update::open_release_url(&url)
+        .map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()))?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 

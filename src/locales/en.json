@@ -323,5 +323,17 @@
   },
   "layoutNames": {
     "command": "Command"
+  },
+  "update": {
+    "title": "Update available",
+    "intro": "{{name}} is available on GitHub.",
+    "download": "Download on GitHub",
+    "later": "Later",
+    "skip": "Skip this version",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You are on the latest version.",
+    "available": "Version {{version}} available",
+    "failed": "Could not reach GitHub."
   }
 }

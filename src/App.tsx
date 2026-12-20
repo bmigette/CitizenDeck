@@ -6,11 +6,13 @@ import { Dashboard } from './components/Dashboard'
 import { PairScreen } from './components/PairScreen'
 import { SettingsDrawer, SetupBanner } from './components/Settings'
 import { AddWidget, SplitView } from './components/SplitView'
+import { UpdateModal } from './components/UpdateModal'
 import { newId, newItem } from './context'
 import { useStore } from './store'
 import type { LayoutDoc, TabDoc } from './types'
 
 const LAYOUT_KEY = 'scc.layout'
+const SKIPPED_UPDATE_KEY = 'scc.skippedUpdate'
 
 function defaultLayoutId(layouts: LayoutDoc[]) {
   const w = window.innerWidth
@@ -64,6 +66,7 @@ function StatusPill() {
 export default function App() {
   const { t } = useTranslation()
   const access = useStore((s) => s.access)
+  const state = useStore((s) => s.state)
   const layouts = useStore((s) => s.layouts)
   const setLayouts = useStore((s) => s.setLayouts)
   const [layoutId, setLayoutId] = useState<string | null>(
@@ -72,6 +75,9 @@ export default function App() {
   const [editing, setEditing] = useState(new URLSearchParams(location.search).has('edit'))
   const [showSettings, setShowSettings] = useState(false)
   const [connection, setConnection] = useState(0)
+  const [laterTag, setLaterTag] = useState<string | null>(null)
+  const [skippedTag, setSkippedTag] = useState<string | null>(() => localStorage.getItem(SKIPPED_UPDATE_KEY))
+  const [forceUpdateModal, setForceUpdateModal] = useState(false)
   const saveTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => connect(), [connection])
@@ -201,7 +207,32 @@ export default function App() {
         )}
       </main>
 
-      {showSettings && <SettingsDrawer onClose={() => setShowSettings(false)} />}
+      {showSettings && (
+        <SettingsDrawer
+          onClose={() => setShowSettings(false)}
+          onShowUpdate={() => {
+            setShowSettings(false)
+            setForceUpdateModal(true)
+          }}
+        />
+      )}
+
+      {state?.update &&
+        (forceUpdateModal || (access === 'local' && state.update.tag !== laterTag && state.update.tag !== skippedTag)) && (
+          <UpdateModal
+            currentVersion={state.version}
+            update={state.update}
+            onLater={() => {
+              setLaterTag(state.update!.tag)
+              setForceUpdateModal(false)
+            }}
+            onSkip={() => {
+              localStorage.setItem(SKIPPED_UPDATE_KEY, state.update!.tag)
+              setSkippedTag(state.update!.tag)
+              setForceUpdateModal(false)
+            }}
+          />
+        )}
     </div>
   )
 }

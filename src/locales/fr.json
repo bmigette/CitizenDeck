@@ -425,5 +425,17 @@
   },
   "layoutNames": {
     "command": "Commandement"
+  },
+  "update": {
+    "title": "Mise à jour disponible",
+    "intro": "{{name}} est disponible sur GitHub.",
+    "download": "Télécharger sur GitHub",
+    "later": "Plus tard",
+    "skip": "Ignorer cette version",
+    "check": "Rechercher une mise à jour",
+    "checking": "Vérification…",
+    "upToDate": "Vous avez déjà la dernière version.",
+    "available": "Version {{version}} disponible",
+    "failed": "Impossible de joindre GitHub."
   }
 }

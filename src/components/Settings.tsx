@@ -5,15 +5,31 @@ import { api } from '../api'
 import { fmtAgo } from '../format'
 import { LANGUAGES } from '../i18n'
 import { useStore } from '../store'
-import type { StateView } from '../types'
+import type { StateView, UpdateInfo } from '../types'
 
 const post = (path: string, json: unknown) => api<StateView>(path, { method: 'POST', json })
 
-export function SettingsDrawer({ onClose }: { onClose: () => void }) {
+export function SettingsDrawer({ onClose, onShowUpdate }: { onClose: () => void; onShowUpdate: () => void }) {
   const { t, i18n } = useTranslation()
   const state = useStore((s) => s.state)
   const access = useStore((s) => s.access)
   const local = access === 'local'
+  const [checkStatus, setCheckStatus] = useState<'idle' | 'checking' | 'upToDate' | 'failed'>('idle')
+
+  const checkUpdates = async () => {
+    setCheckStatus('checking')
+    try {
+      const r = await api<{ update: UpdateInfo | null }>('/api/update/check', { method: 'POST' })
+      if (r.update) {
+        setCheckStatus('idle')
+        onShowUpdate()
+      } else {
+        setCheckStatus('upToDate')
+      }
+    } catch {
+      setCheckStatus('failed')
+    }
+  }
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
@@ -55,6 +71,20 @@ export function SettingsDrawer({ onClose }: { onClose: () => void }) {
           <p className="muted small">
             SC Companion {state?.version} · {t('settings.aboutText')}
           </p>
+          <div className="row">
+            {state?.update && (
+              <button className="primary" onClick={onShowUpdate}>
+                {t('update.available', { version: state.update.version })}
+              </button>
+            )}
+            {local && (
+              <button onClick={checkUpdates} disabled={checkStatus === 'checking'}>
+                {checkStatus === 'checking' ? t('update.checking') : t('update.check')}
+              </button>
+            )}
+          </div>
+          {checkStatus === 'upToDate' && <p className="ok small">{t('update.upToDate')}</p>}
+          {checkStatus === 'failed' && <p className="warn small">{t('update.failed')}</p>}
         </section>
       </aside>
     </div>

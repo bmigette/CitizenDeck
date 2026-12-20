@@ -1615,6 +1615,42 @@ main {
   margin-top: 16px;
 }
 
+.update-modal {
+  width: min(500px, 94vw);
+}
+.update-versions {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.update-arrow {
+  color: var(--muted);
+}
+.update-latest {
+  color: var(--ok);
+}
+.update-notes {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: rgba(3, 12, 20, 0.75);
+  border: 1px solid var(--line);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+.update-actions {
+  flex-wrap: wrap;
+}
+
 .pair-screen {
   min-height: 100%;
   display: grid;

@@ -11,6 +11,7 @@ mod settings;
 mod snapshot;
 mod telemetry;
 mod uex;
+mod update;
 
 use std::net::SocketAddr;
 
@@ -35,6 +36,7 @@ fn start_core(app: app::SharedApp) {
     app.uex.spawn_refresh();
     app::spawn_game_watcher(app.clone());
     app::spawn_pump(app.clone());
+    app::spawn_update_checker(app.clone());
     app.sync_remote();
     let local = SocketAddr::from(([127, 0, 0, 1], settings::LOCAL_PORT));
     tokio::spawn(async move {

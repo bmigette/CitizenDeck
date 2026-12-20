@@ -15,6 +15,7 @@ use crate::settings::{self, Settings};
 use crate::snapshot::{self, Snapshot};
 use crate::telemetry::{Hub, Status};
 use crate::uex::Uex;
+use crate::update::{self, UpdateInfo};
 
 /// Everything a client gets on each frame tick.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -57,6 +58,8 @@ pub struct App {
     pub remote_task: Mutex<Option<(u16, JoinHandle<()>)>>,
     /// Recent game events, shared by every device.
     pub events: Mutex<crate::events::Log>,
+    /// Newer GitHub release, when one is available.
+    pub update: RwLock<Option<UpdateInfo>>,
     /// The (demo, addr, passphrase) the hub runs with, to restart only on a change.
     applied: Mutex<Option<(bool, String, Option<String>)>>,
     pub force_demo: bool,
@@ -74,6 +77,7 @@ pub struct StateView {
     pub channel_override: Option<PathBuf>,
     pub cargo_scu: Option<u32>,
     pub remote: RemoteView,
+    pub update: Option<UpdateInfo>,
 }
 
 #[derive(Serialize)]
@@ -111,6 +115,7 @@ impl App {
             pairing: Mutex::new(None),
             remote_task: Mutex::new(None),
             events: Mutex::new(crate::events::Log::default()),
+            update: RwLock::new(None),
             applied: Mutex::new(None),
             force_demo,
         })
@@ -148,7 +153,26 @@ impl App {
                     })
                     .collect(),
             },
+            update: self.update.read().clone(),
         }
+    }
+
+    /// Queries GitHub for a newer release and broadcasts if the status changed.
+    pub async fn check_update(&self) -> anyhow::Result<Option<UpdateInfo>> {
+        let found = update::fetch_latest(env!("CARGO_PKG_VERSION")).await?;
+        let changed = {
+            let mut slot = self.update.write();
+            if *slot != found {
+                *slot = found.clone();
+                true
+            } else {
+                false
+            }
+        };
+        if changed {
+            self.broadcast_state();
+        }
+        Ok(found)
     }
 
     pub fn broadcast_state(&self) {
@@ -224,6 +248,21 @@ impl App {
 pub fn lan_url(port: u16) -> Option<String> {
     let ip = local_ip_address::local_ip().ok()?;
     Some(format!("http://{ip}:{port}"))
+}
+
+/// Checks GitHub Releases shortly after startup and periodically thereafter.
+pub fn spawn_update_checker(app: SharedApp) {
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        loop {
+            match app.check_update().await {
+                Ok(Some(info)) => tracing::info!("update available: {}", info.tag),
+                Ok(None) => tracing::debug!("SC Companion is up to date"),
+                Err(e) => tracing::debug!("update check skipped: {e:#}"),
+            }
+            tokio::time::sleep(update::CHECK_INTERVAL).await;
+        }
+    });
 }
 
 /// Watches the game folder every few seconds.

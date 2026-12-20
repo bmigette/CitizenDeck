@@ -65,6 +65,15 @@ export interface Channel {
   log_age_secs: number | null
 }
 
+export interface UpdateInfo {
+  version: string
+  tag: string
+  name: string
+  url: string
+  notes: string
+  published_at: string | null
+}
+
 export interface StateView {
   version: string
   status: {
@@ -95,6 +104,7 @@ export interface StateView {
     url: string | null
     devices: { id: string; name: string; created_unix: number; last_seen_unix: number }[]
   }
+  update: UpdateInfo | null
 }
 
 export interface WidgetItem {
