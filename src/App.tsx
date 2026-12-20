@@ -11,8 +11,21 @@ import { newId, newItem } from './context'
 import { useStore } from './store'
 import type { LayoutDoc, TabDoc } from './types'
 
-const LAYOUT_KEY = 'scc.layout'
-const SKIPPED_UPDATE_KEY = 'scc.skippedUpdate'
+const LAYOUT_KEY = 'cd.layout'
+const LEGACY_LAYOUT_KEY = 'scc.layout'
+const SKIPPED_UPDATE_KEY = 'cd.skippedUpdate'
+const LEGACY_SKIPPED_UPDATE_KEY = 'scc.skippedUpdate'
+
+function readStored(key: string, legacyKey: string): string | null {
+  const val = localStorage.getItem(key)
+  if (val) return val
+  const legacy = localStorage.getItem(legacyKey)
+  if (legacy) {
+    localStorage.setItem(key, legacy)
+    localStorage.removeItem(legacyKey)
+  }
+  return legacy
+}
 
 function defaultLayoutId(layouts: LayoutDoc[]) {
   const w = window.innerWidth
@@ -70,13 +83,13 @@ export default function App() {
   const layouts = useStore((s) => s.layouts)
   const setLayouts = useStore((s) => s.setLayouts)
   const [layoutId, setLayoutId] = useState<string | null>(
-    new URLSearchParams(location.search).get('layout') ?? localStorage.getItem(LAYOUT_KEY),
+    new URLSearchParams(location.search).get('layout') ?? readStored(LAYOUT_KEY, LEGACY_LAYOUT_KEY),
   )
   const [editing, setEditing] = useState(new URLSearchParams(location.search).has('edit'))
   const [showSettings, setShowSettings] = useState(false)
   const [connection, setConnection] = useState(0)
   const [laterTag, setLaterTag] = useState<string | null>(null)
-  const [skippedTag, setSkippedTag] = useState<string | null>(() => localStorage.getItem(SKIPPED_UPDATE_KEY))
+  const [skippedTag, setSkippedTag] = useState<string | null>(() => readStored(SKIPPED_UPDATE_KEY, LEGACY_SKIPPED_UPDATE_KEY))
   const [forceUpdateModal, setForceUpdateModal] = useState(false)
   const saveTimer = useRef<number | undefined>(undefined)
 

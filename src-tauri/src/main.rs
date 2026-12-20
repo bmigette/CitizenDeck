@@ -42,7 +42,7 @@ fn start_core(app: app::SharedApp) {
     let local = SocketAddr::from(([127, 0, 0, 1], settings::LOCAL_PORT));
     tokio::spawn(async move {
         if let Err(e) = server::serve(app, local).await {
-            tracing::error!("local server on {local} failed: {e:#}. Is SC Companion already running?");
+            tracing::error!("local server on {local} failed: {e:#}. Is Citizen Deck already running?");
         }
     });
 }
@@ -56,7 +56,7 @@ fn main() {
         version = env!("CARGO_PKG_VERSION"),
         debug_log = debug_log.is_enabled(),
         log_path = %debug_log.path().display(),
-        "starting SC Companion"
+        "starting Citizen Deck"
     );
     let args = args();
 
@@ -85,12 +85,12 @@ fn main() {
                 format!("http://127.0.0.1:{}", settings::LOCAL_PORT)
             };
             WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url.parse()?))
-                .title("SC Companion")
+                .title("Citizen Deck")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(480.0, 360.0)
                 .build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running SC Companion");
+        .expect("error while running Citizen Deck");
 }

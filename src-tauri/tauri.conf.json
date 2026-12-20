@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SC Companion",
+  "productName": "Citizen Deck",
   "version": "0.2.0",
-  "identifier": "com.bmigette.sccompanion",
+  "identifier": "com.bmigette.citizendeck",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",
@@ -24,7 +24,7 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
-    "shortDescription": "Star Citizen telemetry companion",
+    "shortDescription": "Star Citizen telemetry dashboard and button deck",
     "longDescription": "A customizable dashboard and remote deck for Star Citizen, powered by the official game telemetry."
   }
 }

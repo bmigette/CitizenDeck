@@ -28,10 +28,10 @@ The application is built with the Star Citizen SDK crates by Cloud Imperium Game
 (sc-telemetry-proto, sc-telemetry-client, sc-field-catalog), which are fetched at
 build time and are licensed under the Star Citizen Developer Terms and Licence
 (https://github.com/cig-oss/starcitizen-sdk). Those terms allow free,
-non-commercial Star Citizen projects only, so builds of SC Companion must be
+non-commercial Star Citizen projects only, so builds of Citizen Deck must be
 distributed free of charge and used non-commercially.
 
 Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered
-trademarks of Cloud Imperium Rights LLC. SC Companion is a fan project and is not
+trademarks of Cloud Imperium Rights LLC. Citizen Deck is a fan project and is not
 affiliated with or endorsed by Cloud Imperium Games. Commodity prices come from
 UEX Corp (https://uexcorp.space).

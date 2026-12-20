@@ -1,4 +1,4 @@
-//! File-backed debug logging stored in `%APPDATA%\SCCompanion\logs\sc-companion.log`.
+//! File-backed debug logging stored in `%APPDATA%\CitizenDeck\logs\citizen-deck.log`.
 //! Enabled by default and toggleable at runtime from Settings without restarting.
 
 use std::fs::{self, File, OpenOptions};
@@ -26,7 +26,7 @@ impl DebugLog {
     pub fn new(data_dir: &Path, enabled: bool) -> Self {
         let dir = data_dir.join("logs");
         let _ = fs::create_dir_all(&dir);
-        let path = dir.join("sc-companion.log");
+        let path = dir.join("citizen-deck.log");
         let file = if enabled { open_log(&path) } else { None };
         Self {
             path,
@@ -58,7 +58,7 @@ impl DebugLog {
     /// Initializes the global tracing subscriber with both stderr output and the file layer.
     pub fn init_subscriber(&self) {
         let filter = EnvFilter::try_from_default_env()
-            .unwrap_or_else(|_| "info,sc_companion=debug".into());
+            .unwrap_or_else(|_| "info,citizen_deck=debug".into());
 
         let file_layer = tracing_subscriber::fmt::layer()
             .with_ansi(false)
@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn writes_and_toggles_debug_log() {
-        let dir = std::env::temp_dir().join(format!("scc-log-test-{}", rand::random::<u32>()));
+        let dir = std::env::temp_dir().join(format!("citizen-deck-log-test-{}", rand::random::<u32>()));
         let log = DebugLog::new(&dir, true);
         assert!(log.is_enabled());
         let mut w = log.make_writer();

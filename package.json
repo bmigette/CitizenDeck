@@ -1,5 +1,5 @@
 {
-  "name": "sccompanion",
+  "name": "citizen-deck",
   "private": true,
   "version": "0.2.0",
   "type": "module",
@@ -36,6 +36,6 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
   },
-  "description": "Star Citizen companion: live dashboards and a remote button deck powered by the official game telemetry",
+  "description": "Citizen Deck: live dashboards and a remote button deck for Star Citizen, powered by the official game telemetry",
   "license": "MIT"
 }

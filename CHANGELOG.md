@@ -1,6 +1,11 @@
 # Changelog
 
-All notable changes to SC Companion are documented in this file.
+All notable changes to **Citizen Deck** (formerly *SC Companion*) are documented in this file.
+
+## [Unreleased]
+
+### Changed
+- **Renamed to Citizen Deck**: Renamed the project, desktop app, binary (`citizen-deck`), Tauri identifier (`com.bmigette.citizendeck`), repository (`bmigette/CitizenDeck`), debug log (`%APPDATA%\CitizenDeck\logs\citizen-deck.log`), and backup file (`user.cfg.citizendeck.bak`). Existing `%APPDATA%\SCCompanion` settings, layouts, and browser pairing tokens are automatically migrated on first run.
 
 ## [0.2.0] - 2026-12-20
 

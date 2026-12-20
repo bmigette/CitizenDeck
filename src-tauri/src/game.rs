@@ -241,7 +241,7 @@ pub fn enable_telemetry(channel: &Path, actions: bool) -> anyhow::Result<String>
     let path = user_cfg_path(channel);
     let original = std::fs::read_to_string(&path).unwrap_or_default();
     if !original.is_empty() {
-        let backup = channel.join("user.cfg.sccompanion.bak");
+        let backup = channel.join("user.cfg.citizendeck.bak");
         if !backup.exists() {
             std::fs::write(&backup, &original)?;
         }

@@ -271,7 +271,7 @@ pub fn spawn_update_checker(app: SharedApp) {
         loop {
             match app.check_update().await {
                 Ok(Some(info)) => tracing::info!("update available: {}", info.tag),
-                Ok(None) => tracing::debug!("SC Companion is up to date"),
+                Ok(None) => tracing::debug!("Citizen Deck is up to date"),
                 Err(e) => tracing::debug!("update check skipped: {e:#}"),
             }
             tokio::time::sleep(update::CHECK_INTERVAL).await;

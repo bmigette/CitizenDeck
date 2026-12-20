@@ -1,4 +1,4 @@
-//! Checks GitHub Releases for a newer version of SC Companion.
+//! Checks GitHub Releases for a newer version of Citizen Deck.
 //!
 //! Privacy: sends a single anonymous GET request to GitHub's public releases API
 //! with only the app name and version in the User-Agent header.
@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-const RELEASES_API: &str = "https://api.github.com/repos/bmigette/SCCompanion/releases/latest";
-const ALLOWED_URL_PREFIX: &str = "https://github.com/bmigette/SCCompanion/releases/";
+const RELEASES_API: &str = "https://api.github.com/repos/bmigette/CitizenDeck/releases/latest";
+const ALLOWED_URL_PREFIX: &str = "https://github.com/bmigette/CitizenDeck/releases/";
 pub const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 const MAX_NOTES_CHARS: usize = 1200;
 
@@ -79,7 +79,7 @@ fn truncate_notes(raw: &str) -> String {
 pub async fn fetch_latest(current: &str) -> anyhow::Result<Option<UpdateInfo>> {
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
-        .user_agent(format!("SC-Companion/{current}"))
+        .user_agent(format!("Citizen-Deck/{current}"))
         .build()?;
 
     let resp = http
@@ -111,7 +111,7 @@ pub async fn fetch_latest(current: &str) -> anyhow::Result<Option<UpdateInfo>> {
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
-        .unwrap_or_else(|| format!("SC Companion {}", rel.tag_name));
+        .unwrap_or_else(|| format!("Citizen Deck {}", rel.tag_name));
     let notes = rel.body.as_deref().map(truncate_notes).unwrap_or_default();
 
     Ok(Some(UpdateInfo {

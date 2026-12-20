@@ -21,7 +21,7 @@ i18n
     detection: {
       order: ['querystring', 'localStorage', 'navigator'],
       lookupQuerystring: 'lang',
-      lookupLocalStorage: 'scc.lang',
+      lookupLocalStorage: 'cd.lang',
       caches: ['localStorage'],
     },
   })

@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const BASE = process.env.SCC_URL ?? 'http://127.0.0.1:47800'
+const BASE = process.env.CITIZEN_DECK_URL ?? process.env.SCC_URL ?? 'http://127.0.0.1:47800'
 const OUT = resolve('docs/screenshots')
 const PORT = 9333
 const BROWSERS = [
@@ -80,7 +80,7 @@ const wanted = process.argv.slice(2)
 const shots = SHOTS.filter(([name]) => wanted.length === 0 || wanted.includes(name))
 
 mkdirSync(OUT, { recursive: true })
-const profile = join(tmpdir(), `scc-shots-${process.pid}`)
+const profile = join(tmpdir(), `citizen-deck-shots-${process.pid}`)
 const browser = spawn(
   browserPath,
   ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'],

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "SC Companion",
+    "name": "Citizen Deck",
     "edit": "Modifier la disposition",
     "done": "Terminé",
     "settings": "Paramètres",
@@ -26,9 +26,9 @@
   },
   "setup": {
     "title": "Activer la télémétrie du jeu",
-    "intro": "SC Companion lit la télémétrie officielle que Star Citizen diffuse sur votre PC. Elle est désactivée par défaut dans le jeu.",
+    "intro": "Citizen Deck lit la télémétrie officielle que Star Citizen diffuse sur votre PC. Elle est désactivée par défaut dans le jeu.",
     "found": "Jeu trouvé :",
-    "willWrite": "SC Companion va ajouter ces lignes à {{file}} (une copie de sauvegarde est conservée dans user.cfg.sccompanion.bak) :",
+    "willWrite": "Citizen Deck va ajouter ces lignes à {{file}} (une copie de sauvegarde est conservée dans user.cfg.citizendeck.bak) :",
     "passphraseNote": "La phrase secrète est générée pour vous et reste sur ce PC.",
     "actions": "Autoriser aussi les boutons du deck à déclencher des actions (train d'atterrissage, portes, lumières…)",
     "actionsNote": "Une action ne part que lorsque vous appuyez sur un bouton. Rien n'est automatisé.",
@@ -72,7 +72,7 @@
     "aboutText": "Outil de fan gratuit et non commercial. Utilise le SDK de télémétrie Star Citizen selon les Star Citizen Developer Terms et les prix de UEX Corp. Non affilié à Cloud Imperium Games.",
     "debugLog": "Enregistrer le journal de débogage sur le disque",
     "openLogs": "Ouvrir le dossier des journaux",
-    "localOnly": "Disponible uniquement sur le PC qui exécute SC Companion."
+    "localOnly": "Disponible uniquement sur le PC qui exécute Citizen Deck."
   },
   "edit": {
     "addWidget": "Ajouter un widget",
@@ -95,7 +95,7 @@
   },
   "pair": {
     "title": "Appairer cet appareil",
-    "intro": "Sur le PC, ouvrez SC Companion › Paramètres › Téléphones et tablettes › Appairer un appareil, puis saisissez le code à 6 chiffres.",
+    "intro": "Sur le PC, ouvrez Citizen Deck › Paramètres › Téléphones et tablettes › Appairer un appareil, puis saisissez le code à 6 chiffres.",
     "code": "Code d'appairage",
     "submit": "Appairer",
     "wrong_code": "Code incorrect.",

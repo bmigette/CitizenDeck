@@ -69,7 +69,7 @@ export function SettingsDrawer({ onClose, onShowUpdate }: { onClose: () => void;
         <section>
           <h3>{t('settings.about')}</h3>
           <p className="muted small">
-            SC Companion {state?.version} · {t('settings.aboutText')}
+            Citizen Deck {state?.version} · {t('settings.aboutText')}
           </p>
           {local && state && (
             <>

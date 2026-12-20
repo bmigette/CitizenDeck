@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "SC Companion",
+    "name": "Citizen Deck",
     "edit": "Edit layout",
     "done": "Done",
     "settings": "Settings",
@@ -26,9 +26,9 @@
   },
   "setup": {
     "title": "Turn on game telemetry",
-    "intro": "SC Companion reads the official telemetry Star Citizen streams on your PC. It's off by default in the game.",
+    "intro": "Citizen Deck reads the official telemetry Star Citizen streams on your PC. It's off by default in the game.",
     "found": "Game found:",
-    "willWrite": "SC Companion will add these lines to {{file}} (a backup is kept as user.cfg.sccompanion.bak):",
+    "willWrite": "Citizen Deck will add these lines to {{file}} (a backup is kept as user.cfg.citizendeck.bak):",
     "passphraseNote": "The passphrase is generated for you and stays on this PC.",
     "actions": "Also allow deck buttons to trigger game actions (landing gear, doors, lights…)",
     "actionsNote": "Actions only fire when you press a button. Nothing is automated.",
@@ -72,7 +72,7 @@
     "aboutText": "Free, non-commercial fan tool. Uses the Star Citizen telemetry SDK under the Star Citizen Developer Terms and prices from UEX Corp. Not affiliated with Cloud Imperium Games.",
     "debugLog": "Save debug log to disk",
     "openLogs": "Open log folder",
-    "localOnly": "Only available on the PC running SC Companion."
+    "localOnly": "Only available on the PC running Citizen Deck."
   },
   "edit": {
     "addWidget": "Add widget",
@@ -95,7 +95,7 @@
   },
   "pair": {
     "title": "Pair this device",
-    "intro": "On the PC, open SC Companion › Settings › Phones & tablets › Pair a device, then enter the 6-digit code.",
+    "intro": "On the PC, open Citizen Deck › Settings › Phones & tablets › Pair a device, then enter the 6-digit code.",
     "code": "Pairing code",
     "submit": "Pair",
     "wrong_code": "Wrong code.",

@@ -402,6 +402,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "citizen-deck"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "dirs 6.0.0",
+ "hex",
+ "local-ip-address",
+ "mime_guess",
+ "parking_lot",
+ "rand 0.9.5",
+ "regex",
+ "reqwest 0.12.28",
+ "rust-embed",
+ "sc-field-catalog",
+ "sc-telemetry-client",
+ "sc-telemetry-proto",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tauri",
+ "tauri-build",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "combine"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3137,34 +3165,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "sc-companion"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "axum",
- "dirs 6.0.0",
- "hex",
- "local-ip-address",
- "mime_guess",
- "parking_lot",
- "rand 0.9.5",
- "regex",
- "reqwest 0.12.28",
- "rust-embed",
- "sc-field-catalog",
- "sc-telemetry-client",
- "sc-telemetry-proto",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tauri",
- "tauri-build",
- "tokio",
- "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]

@@ -22,7 +22,7 @@ pub struct Settings {
     pub telemetry_addr: Option<String>,
     /// Play generated data instead of connecting to the game.
     pub demo: bool,
-    /// Write debug logs to `%APPDATA%\SCCompanion\logs\sc-companion.log`. Enabled by default.
+    /// Write debug logs to `%APPDATA%\CitizenDeck\logs\citizen-deck.log`. Enabled by default.
     #[serde(default = "default_true")]
     pub debug_log: bool,
     pub remote: RemoteSettings,
@@ -86,13 +86,36 @@ impl Default for Settings {
     }
 }
 
-/// `%APPDATA%\SCCompanion` on Windows.
+/// `%APPDATA%\CitizenDeck` on Windows.
+/// On first run after upgrading from SC Companion, copies existing config/layout/cache files once.
 pub fn data_dir() -> PathBuf {
-    let dir = dirs::config_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("SCCompanion");
+    let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
+    let dir = base.join("CitizenDeck");
+    let legacy = base.join("SCCompanion");
+    migrate_legacy_dir(&legacy, &dir);
     let _ = std::fs::create_dir_all(&dir);
     dir
+}
+
+fn migrate_legacy_dir(legacy: &Path, dir: &Path) {
+    if dir.exists() || !legacy.is_dir() {
+        return;
+    }
+    if std::fs::create_dir_all(dir).is_err() {
+        return;
+    }
+    for name in [
+        "settings.json",
+        "layouts.json",
+        "uex_cache.json",
+        "uex_distances.json",
+    ] {
+        let src = legacy.join(name);
+        let dst = dir.join(name);
+        if src.is_file() && !dst.exists() {
+            let _ = std::fs::copy(&src, &dst);
+        }
+    }
 }
 
 pub fn load(path: &Path) -> Settings {
@@ -115,4 +138,30 @@ pub fn now_unix() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migrates_legacy_sccompanion_files_once() {
+        let root = std::env::temp_dir().join(format!("citizen-deck-migrate-{}", rand::random::<u32>()));
+        let legacy = root.join("SCCompanion");
+        let target = root.join("CitizenDeck");
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::write(legacy.join("settings.json"), r#"{"demo":true}"#).unwrap();
+        std::fs::write(legacy.join("layouts.json"), "[]").unwrap();
+
+        migrate_legacy_dir(&legacy, &target);
+        assert_eq!(std::fs::read_to_string(target.join("settings.json")).unwrap(), r#"{"demo":true}"#);
+        assert_eq!(std::fs::read_to_string(target.join("layouts.json")).unwrap(), "[]");
+
+        // Second call does not overwrite already-migrated files.
+        std::fs::write(target.join("settings.json"), r#"{"demo":false}"#).unwrap();
+        migrate_legacy_dir(&legacy, &target);
+        assert_eq!(std::fs::read_to_string(target.join("settings.json")).unwrap(), r#"{"demo":false}"#);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

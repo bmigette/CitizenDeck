@@ -248,7 +248,7 @@ impl Uex {
             distances: RwLock::new(Arc::new(pair_map(&distances.pairs))),
             distances_path,
             http: reqwest::Client::builder()
-                .user_agent(concat!("SCCompanion/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("CitizenDeck/", env!("CARGO_PKG_VERSION")))
                 .timeout(Duration::from_secs(60))
                 .build()
                 .expect("http client"),

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo.svg" width="96" alt="SC Companion logo">
+  <img src="public/logo.svg" width="96" alt="Citizen Deck logo">
 </p>
 
-<h1 align="center">SC Companion</h1>
+<h1 align="center">Citizen Deck</h1>
 
 <p align="center">
   <b>Live dashboards and a remote button deck for Star Citizen, powered by the official game telemetry.</b><br>
@@ -49,10 +49,10 @@ Edit mode: drag, resize, configure and add widgets, and manage layouts.
 
 ## How it works
 
-Star Citizen 5.0 ships a local **telemetry service**: a gRPC stream on `127.0.0.1:2942`, protected by a passphrase, that sends the game state about 20 times a second. SC Companion is a small Rust app (Tauri) built on CIG's official [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk) crates:
+Star Citizen 5.0 ships a local **telemetry service**: a gRPC stream on `127.0.0.1:2942`, protected by a passphrase, that sends the game state about 20 times a second. Citizen Deck is a small Rust app (Tauri) built on CIG's official [Star Citizen SDK](https://github.com/cig-oss/starcitizen-sdk) crates:
 
 ```
-Star Citizen ──gRPC 127.0.0.1:2942──▶ SC Companion (Rust)
+Star Citizen ──gRPC 127.0.0.1:2942──▶ Citizen Deck (Rust)
                                        ├─ field catalog: values, units, warning levels (same as StarDeck)
                                        ├─ event log, session stats
                                        ├─ UEX price cache (hourly)
@@ -67,25 +67,25 @@ The desktop window and your phone run the same web UI (React + TypeScript), so e
 
 ### Install
 
-Download the installer from the [Releases](https://github.com/bmigette/SCCompanion/releases) page, or [build it yourself](#build-from-source). Windows 10 or 11 is required (WebView2 is built in).
+Download the installer from the [Releases](https://github.com/bmigette/CitizenDeck/releases) page, or [build it yourself](#build-from-source). Windows 10 or 11 is required (WebView2 is built in).
 
 ### First run
 
-1. Start SC Companion. It finds your Star Citizen install (for example `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE`).
+1. Start Citizen Deck. It finds your Star Citizen install (for example `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE`).
 2. The **Turn on game telemetry** card shows exactly what it will add to `user.cfg` in that folder:
    ```ini
    server.game.telemetry.enabled = 1
    server.game.telemetry.passphrase = <generated for you>
    server.game.telemetry.trigger.actions.enabled = 1   ; only if you allow deck buttons
    ```
-   Your existing `user.cfg` is backed up once as `user.cfg.sccompanion.bak`. Click **Enable telemetry**.
+   Your existing `user.cfg` is backed up once as `user.cfg.citizendeck.bak`. Click **Enable telemetry**.
 3. Start (or restart) Star Citizen. The status badge turns **Live** when you load into the universe.
 
 If the game is somewhere unusual, pick the channel folder in **Settings › Game**. If you set your own passphrase in the game (**Options › Comms, FOIP, VR & Head Tracking**), you can paste it there instead.
 
 ### Phones and tablets
 
-1. On the PC: **Settings › Phones & tablets** › turn on **Allow paired devices on the local network**. Windows Firewall asks whether to allow SC Companion: allow it on **private** networks.
+1. On the PC: **Settings › Phones & tablets** › turn on **Allow paired devices on the local network**. Windows Firewall asks whether to allow Citizen Deck: allow it on **private** networks.
 2. Click **Pair a device** and scan the QR code with your phone, or open the address shown and type the 6-digit code.
 3. On the phone, use your browser's "Add to Home Screen" for a full-screen app.
 
@@ -93,7 +93,7 @@ Each device keeps its own token. You can revoke a device at any time in the same
 
 ### Context tabs
 
-Each tab of a split layout has a **Show when** setting. SC Companion detects the context from telemetry:
+Each tab of a split layout has a **Show when** setting. Citizen Deck detects the context from telemetry:
 
 | Context | Detected when |
 |---|---|
@@ -116,7 +116,7 @@ Click **✎** to edit the current layout:
 - **＋ Add widget** adds any of the 21 widgets; **＋ Split dashboard**, **＋ Dashboard** and **＋ Button deck** create layouts;
 - in a split layout, each side has its own **＋ Add widget**; **＋ Tab** adds a tab, and the bar above a tab sets its name, when it shows, its order, and the width of the tabs side.
 
-Layouts are stored on the PC (`%APPDATA%\SCCompanion\layouts.json`), so you can edit them from any device and they update everywhere. Each device remembers which layout it shows.
+Layouts are stored on the PC (`%APPDATA%\CitizenDeck\layouts.json`), so you can edit them from any device and they update everywhere. Each device remembers which layout it shows.
 
 Available widgets: Ship, Shields & hull, Power, Warning panel, Flight, Landing assist, Fuel & boost, Quantum travel, Vitals, Wallet, Contract, Location, Trade opportunities, Environment, Weapons, Flight assists, Event log, Performance (needs `server.game.telemetry.debug.displayinfo = 1`), Single value (any of the 160+ telemetry values), Clock, Action button.
 
@@ -127,7 +127,7 @@ When you are at a station, city or outpost (or quantum-traveling to one), the Tr
 - **Buy here, sell there**: the best margin per SCU, with the best place in the same system to sell (with its planet or moon, system and distance from you), and the profit for a full hold. Cargo size comes from your ship (UEX vehicle data); purchases are limited to your wallet. You can override the cargo size in **Settings › Trading**.
 - **Best prices to sell here**: the commodities this place buys at the best price in the system.
 
-SC Companion downloads the whole UEX price table every hour, and a table of distances between orbits once a week, and does the matching on your PC. **Your location is never sent to UEX.**
+Citizen Deck downloads the whole UEX price table every hour, and a table of distances between orbits once a week, and does the matching on your PC. **Your location is never sent to UEX.**
 
 ## Privacy, security and fair play
 
@@ -192,7 +192,7 @@ Copy `src/locales/en.json` to `<code>.json`, translate it, and register it in `s
 ## Limitations
 
 - The game only shares the **tracked** contract, not your whole contract list.
-- The telemetry schema can change with each game patch. SC Companion pins the SDK version that matches the game (`src-tauri/Cargo.toml`).
+- The telemetry schema can change with each game patch. Citizen Deck pins the SDK version that matches the game (`src-tauri/Cargo.toml`).
 - Trade suggestions are only as fresh as UEX's community-reported prices.
 
 ## Credits

@@ -4,11 +4,24 @@
 import { useStore } from './store'
 import type { LayoutDoc } from './types'
 
-const TOKEN_KEY = 'scc.token'
+const TOKEN_KEY = 'cd.token'
+const LEGACY_TOKEN_KEY = 'scc.token'
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY)
-export const setToken = (token: string | null) =>
-  token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY)
+export const getToken = () => {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) return token
+  const legacy = localStorage.getItem(LEGACY_TOKEN_KEY)
+  if (legacy) {
+    localStorage.setItem(TOKEN_KEY, legacy)
+    localStorage.removeItem(LEGACY_TOKEN_KEY)
+  }
+  return legacy
+}
+export const setToken = (token: string | null) => {
+  localStorage.removeItem(LEGACY_TOKEN_KEY)
+  if (token) localStorage.setItem(TOKEN_KEY, token)
+  else localStorage.removeItem(TOKEN_KEY)
+}
 
 export class ApiError extends Error {
   status: number

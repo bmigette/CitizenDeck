@@ -1,6 +1,6 @@
 {
-  "name": "SC Companion",
-  "short_name": "SC Companion",
+  "name": "Citizen Deck",
+  "short_name": "Citizen Deck",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#03080e",
