@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Citizen Deck</string>
+    <string name="setup_intro">Connectez-vous à Citizen Deck sur votre PC. Sur le PC : Paramètres › Téléphones et tablettes › autoriser les appareils appairés, puis Appairer un appareil. Saisissez l\'adresse affichée (ou laissez l\'appli la trouver), puis le code d\'appairage.</string>
+    <string name="address_hint">http://192.168.1.10:47801</string>
+    <string name="connect">Se connecter</string>
+    <string name="find">Trouver mon PC</string>
+    <string name="searching">Recherche sur le réseau local…</string>
+    <string name="not_found">Aucun PC trouvé. Vérifiez que l\'accès à distance est activé et que le téléphone est sur le même Wi-Fi.</string>
+    <string name="found">Trouvé : %1$s</string>
+    <string name="invalid">Saisissez une adresse comme http://192.168.1.10:47801</string>
+    <string name="load_error">Impossible de joindre %1$s. Citizen Deck est-il lancé sur le PC ?</string>
+    <string name="menu_title">Citizen Deck</string>
+    <string name="change_server">Changer l\'adresse du PC</string>
+    <string name="reload">Recharger</string>
+    <string name="quit">Quitter</string>
+</resources>

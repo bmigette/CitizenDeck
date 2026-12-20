@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Citizen Deck</string>
+    <string name="setup_intro">Connect to Citizen Deck on your PC. On the PC: Settings › Phones &amp; tablets › allow paired devices, then Pair a device. Enter the address it shows (or let the app find it), then type the pairing code.</string>
+    <string name="address_hint">http://192.168.1.10:47801</string>
+    <string name="connect">Connect</string>
+    <string name="find">Find my PC</string>
+    <string name="searching">Searching the local network…</string>
+    <string name="not_found">No PC found. Check that remote access is on and that the phone is on the same Wi-Fi.</string>
+    <string name="found">Found: %1$s</string>
+    <string name="invalid">Enter an address like http://192.168.1.10:47801</string>
+    <string name="load_error">Can\'t reach %1$s. Is Citizen Deck running on the PC?</string>
+    <string name="menu_title">Citizen Deck</string>
+    <string name="change_server">Change PC address</string>
+    <string name="reload">Reload</string>
+    <string name="quit">Quit</string>
+</resources>

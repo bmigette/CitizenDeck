@@ -1,12 +1,18 @@
 {
+  "id": "/",
   "name": "Citizen Deck",
   "short_name": "Citizen Deck",
+  "description": "Star Citizen companion: live dashboards and button deck",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#03080e",
   "theme_color": "#03080e",
   "icons": [
-    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "/icon-256.png", "sizes": "256x256", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

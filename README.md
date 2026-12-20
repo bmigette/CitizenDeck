@@ -87,9 +87,17 @@ If the game is somewhere unusual, pick the channel folder in **Settings › Game
 
 1. On the PC: **Settings › Phones & tablets** › turn on **Allow paired devices on the local network**. Windows Firewall asks whether to allow Citizen Deck: allow it on **private** networks.
 2. Click **Pair a device** and scan the QR code with your phone, or open the address shown and type the 6-digit code.
-3. On the phone, use your browser's "Add to Home Screen" for a full-screen app.
+3. On the phone, use your browser's "Add to Home Screen" for a full-screen app, or install the Android app (below).
 
-Each device keeps its own token. You can revoke a device at any time in the same settings section.
+Each device keeps its own token.
+
+#### Android app
+
+`CitizenDeck-<version>.apk` (on the [Releases](https://github.com/bmigette/CitizenDeck/releases) page) opens the same page full screen, keeps the screen on, and can find your PC on the network by itself. Install it (allow installing from unknown sources when Android asks), open it, tap **Find my PC** (or type the address shown on the PC), then enter the pairing code. Press Back to reload or change the PC address.
+
+#### Why can't my browser install it as an app?
+
+Browsers only install web apps served over HTTPS, and Citizen Deck is served over plain HTTP on your home network. Chrome, Edge and Brave still offer **Add to Home screen**, which opens the page in the browser. To get a real full-screen app from the browser instead, open `chrome://flags` (`brave://flags` in Brave), enable **Insecure origins treated as secure**, add the address shown on the PC (for example `http://192.168.1.10:47801`), and restart the browser: **Install app** then appears in the menu. You can revoke a device at any time in the same settings section.
 
 ### Context tabs
 
@@ -137,6 +145,8 @@ Citizen Deck downloads the whole UEX price table every hour, and a table of dist
 - Free and non-commercial. Not affiliated with Cloud Imperium Games.
 
 ## Build from source
+
+The Android app is built separately, without Gradle: install a JDK 17 and the Android SDK (`platforms;android-35`, `build-tools;35.0.0`), then run `bash android/build.sh`. The signing key is created once in `~/.android`; keep it to sign updates.
 
 Prerequisites:
 
