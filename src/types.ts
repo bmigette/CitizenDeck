@@ -95,6 +95,8 @@ export interface StateView {
     running: boolean
   }
   demo: boolean
+  debug_log: boolean
+  log_path: string
   manual_passphrase: boolean
   channel_override: string | null
   cargo_scu: number | null

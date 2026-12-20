@@ -7,6 +7,7 @@ import { fieldLabel } from '../format'
 import { useStore } from '../store'
 import type { ActionInfo, GridDoc, WidgetItem } from '../types'
 import { WIDGET_BY_TYPE, type WidgetDef } from '../widgets/registry'
+import { EditingContext } from '../actions'
 
 const MARGIN = 10
 
@@ -44,7 +45,9 @@ function Panel({
         </div>
       )}
       <div className="panel-body">
-        <Widget config={config} editing={editing} />
+        <EditingContext.Provider value={editing}>
+          <Widget config={config} editing={editing} />
+        </EditingContext.Provider>
       </div>
       {editing && (
         <div className="panel-actions no-drag">

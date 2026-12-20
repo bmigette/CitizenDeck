@@ -102,3 +102,17 @@ export function useField(id: string) {
 export function levelClass(level?: Reading['l']) {
   return level ? `lvl-${level}` : ''
 }
+
+const ACTIVE_ENUMS = new Set(['DEPLOYED', 'DEPLOYING', 'OPENED', 'LOCKED'])
+const INACTIVE_ENUMS = new Set(['RETRACTED', 'RETRACTING', 'CLOSED', 'UNLOCKED', 'OFF'])
+
+/** Resolves whether a boolean or toggleable enum field is currently in its active state. */
+export function fieldActiveState(f: Pick<Formatted, 'on' | 'missing'> & { reading?: Reading }): boolean | undefined {
+  if (f.missing || f.reading?.e === 'NI') return undefined
+  if (f.on !== undefined) return f.on
+  const e = f.reading?.e
+  if (!e) return undefined
+  if (ACTIVE_ENUMS.has(e)) return true
+  if (INACTIVE_ENUMS.has(e)) return false
+  return undefined
+}

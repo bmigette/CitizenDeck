@@ -118,6 +118,7 @@ pub fn router(app: SharedApp) -> Router {
         .route("/api/devices/{id}", delete(device_delete))
         .route("/api/update/check", post(update_check))
         .route("/api/update/open", post(update_open))
+        .route("/api/logs/open", post(logs_open))
         .route("/ws", get(ws))
         .fallback(static_file)
         .with_state(app)
@@ -188,7 +189,7 @@ struct TriggerBody {
     hold_ms: Option<u32>,
 }
 
-/// Fired by a deck button the player pressed. One press, one action: no macros.
+/// Fired by a button or toggle the player pressed on any device. One press, one action: no macros.
 async fn trigger(
     State(app): State<SharedApp>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
@@ -197,8 +198,14 @@ async fn trigger(
 ) -> ApiResult {
     guard!(app, peer, headers, Access::Device);
     match app.hub.trigger(&body.name, body.hold_ms).await {
-        Ok(status) => Ok(Json(json!({ "status": status })).into_response()),
-        Err(error) => Err(fail(StatusCode::CONFLICT, &error)),
+        Ok(status) => {
+            app.broadcast_action(&body.name, status);
+            Ok(Json(json!({ "status": status })).into_response())
+        }
+        Err(error) => {
+            tracing::warn!(action = %body.name, error = %error, "action trigger rejected");
+            Err(fail(StatusCode::CONFLICT, &error))
+        }
     }
 }
 
@@ -312,6 +319,7 @@ struct SettingsBody {
     manual_passphrase: Option<Option<String>>,
     telemetry_addr: Option<Option<String>>,
     demo: Option<bool>,
+    debug_log: Option<bool>,
     cargo_scu: Option<Option<u32>>,
 }
 
@@ -336,6 +344,10 @@ async fn settings_update(
         }
         if let Some(v) = body.demo {
             s.demo = v;
+        }
+        if let Some(v) = body.debug_log {
+            s.debug_log = v;
+            app.debug_log.set_enabled(v);
         }
         if let Some(v) = body.cargo_scu {
             s.uex.cargo_scu = v.filter(|c| *c > 0);
@@ -474,6 +486,17 @@ async fn update_open(
         .map(|u| u.url.clone())
         .ok_or_else(|| fail(StatusCode::NOT_FOUND, "no_update"))?;
     crate::update::open_release_url(&url)
+        .map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()))?;
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+async fn logs_open(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> ApiResult {
+    guard!(app, peer, headers, Access::Local);
+    crate::logging::open_log_dir(app.debug_log.path())
         .map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()))?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }

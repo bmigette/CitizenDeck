@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { triggerAction } from '../api'
+import { useActionTrigger } from '../actions'
 import { Empty, Ring, Stat } from '../components/ui'
-import { levelClass, useField } from '../format'
+import { fieldActiveState, levelClass, useField } from '../format'
 import { useStore } from '../store'
 import type { WidgetProps } from './registry'
 
@@ -42,29 +42,44 @@ export function PerformanceWidget() {
   )
 }
 
-/** Any catalog field, chosen in the widget settings. */
-export function FieldWidget({ config }: WidgetProps) {
+/** Any catalog field, chosen in the widget settings. Toggles on click/tap when bound to an action. */
+export function FieldWidget({ config, editing }: WidgetProps) {
   const { t } = useTranslation()
   const id = String(config.field ?? '')
   const f = useField(id)
+  const action = f.def?.toggle ?? undefined
+  const { actionsAllowed, feedback, pressed, trigger, pointerProps } = useActionTrigger(action, { editing })
   if (!id) return <Empty text={t('w.pickField')} />
-  return (
-    <div className={`w-field ${levelClass(f.level)}`}>
-      {f.ratio !== undefined ? (
-        <Ring ratio={f.ratio} level={f.level}>
-          <div className="ring-value">
-            {f.value}
-            <span className="unit">{f.missing ? '' : f.unit}</span>
-          </div>
-        </Ring>
-      ) : (
-        <div className="field-value">
+  const content =
+    f.ratio !== undefined ? (
+      <Ring ratio={f.ratio} level={f.level}>
+        <div className="ring-value">
           {f.value}
           <span className="unit">{f.missing ? '' : f.unit}</span>
         </div>
-      )}
-    </div>
-  )
+      </Ring>
+    ) : (
+      <div className="field-value">
+        {f.value}
+        <span className="unit">{f.missing ? '' : f.unit}</span>
+      </div>
+    )
+  if (action && !f.missing && !editing && actionsAllowed) {
+    const active = fieldActiveState(f)
+    return (
+      <button
+        type="button"
+        className={`w-field w-field-action no-drag ${levelClass(f.level)} ${active ? 'active' : ''} ${pressed ? 'is-pressed' : ''} ${feedback ? `fb-${feedback}` : ''}`}
+        onClick={trigger}
+        aria-pressed={active}
+        title={f.label}
+        {...pointerProps}
+      >
+        {content}
+      </button>
+    )
+  }
+  return <div className={`w-field ${levelClass(f.level)}`}>{content}</div>
 }
 
 export function ClockWidget() {
@@ -86,41 +101,42 @@ export function ClockWidget() {
 
 /**
  * A Stream Deck–style key: one press sends one game action. Its light mirrors the matching
- * telemetry field, so you see the real state (gear down, doors open…).
+ * telemetry field, so you see the real state (gear down, doors open…) across every device.
  */
 export function ButtonWidget({ config, editing }: WidgetProps) {
   const { t } = useTranslation()
   const action = String(config.action ?? '')
   const defs = useStore((s) => s.fieldDefs)
-  const actionsAllowed = useStore((s) => s.state?.game.user_cfg.actions_enabled || s.state?.status.mode === 'demo')
-  const stateField =
-    (config.stateField as string | undefined) || Object.values(defs).find((d) => d.toggle === action)?.id || ''
+  const inferredField =
+    action === 'v_master_mode_set_scm' || action === 'v_master_mode_set_stealth'
+      ? 'master_mode'
+      : Object.values(defs).find((d) => d.toggle === action)?.id || ''
+  const stateField = (config.stateField as string | undefined) || inferredField
   const f = useField(stateField)
-  const [feedback, setFeedback] = useState<'ok' | 'err' | null>(null)
   const hold = Number(config.hold ?? 0) || undefined
+  const { actionsAllowed, feedback, pressed, trigger, pointerProps } = useActionTrigger(action, { hold, editing })
 
   if (!action) return <Empty text={t('w.pickAction')} />
   const label = (config.label as string) || t(`action.${action}`, { defaultValue: action.replace(/^v_/, '').replaceAll('_', ' ') })
-  const active = stateField ? (f.on ?? (f.reading?.e ? ['DEPLOYED', 'OPENED', 'LOCKED', 'DEPLOYING'].includes(f.reading.e) : undefined)) : undefined
-
-  const press = async () => {
-    if (editing) return
-    try {
-      const r = await triggerAction(action, hold)
-      setFeedback(r.status === 'ok' ? 'ok' : 'err')
-    } catch {
-      setFeedback('err')
-    }
-    setTimeout(() => setFeedback(null), 700)
+  let active: boolean | undefined
+  if (stateField === 'master_mode' && action === 'v_master_mode_set_scm') {
+    active = f.reading?.e === 'SCM'
+  } else if (stateField === 'master_mode' && action === 'v_master_mode_set_stealth') {
+    active = f.reading?.e === 'STEALTH'
+  } else if (stateField) {
+    active = fieldActiveState(f)
   }
 
   return (
     <button
-      className={`deck-key ${active ? 'active' : ''} ${feedback ? `fb-${feedback}` : ''} ${editing ? 'editing' : ''}`}
-      onClick={press}
+      type="button"
+      className={`deck-key ${!editing ? 'no-drag' : ''} ${active ? 'active' : ''} ${pressed ? 'is-pressed' : ''} ${feedback ? `fb-${feedback}` : ''} ${editing ? 'editing' : ''}`}
+      onClick={trigger}
       disabled={!editing && !actionsAllowed}
+      aria-pressed={active}
       title={actionsAllowed ? label : t('w.deckDisabled')}
       style={config.color ? ({ '--key-color': String(config.color) } as React.CSSProperties) : undefined}
+      {...pointerProps}
     >
       <span className="key-led" />
       <span className="key-label">{label}</span>

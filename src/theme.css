@@ -66,11 +66,16 @@ button {
   font-weight: 600;
   font-size: 13px;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.06s;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-button:hover:not(:disabled) {
-  background: rgba(95, 215, 255, 0.16);
-  border-color: var(--accent);
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    background: rgba(95, 215, 255, 0.16);
+    border-color: var(--accent);
+  }
 }
 button:disabled {
   opacity: 0.45;
@@ -291,6 +296,8 @@ main {
   gap: 4px;
   padding: 8px 10px 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   scrollbar-width: none;
   background: linear-gradient(var(--bg) 70%, transparent);
   border-bottom: 1px solid var(--line);
@@ -708,6 +715,8 @@ main {
 .chip-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr));
+  max-height: 100%;
+  overflow-y: auto;
 }
 .chip {
   display: inline-flex;
@@ -719,6 +728,44 @@ main {
   background: rgba(3, 12, 20, 0.5);
   font-size: 12px;
   min-width: 0;
+}
+button.chip-action {
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  padding: 5px 9px;
+  min-height: 30px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  background: linear-gradient(180deg, rgba(16, 44, 62, 0.72), rgba(6, 18, 28, 0.85));
+  border-color: var(--line-bright);
+  transition: transform 0.06s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
+}
+button.chip-action.chip-ok {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(61, 220, 151, 0.2), transparent 75%),
+    linear-gradient(180deg, rgba(16, 48, 56, 0.85), rgba(6, 18, 26, 0.9));
+  border-color: rgba(61, 220, 151, 0.65);
+  box-shadow: inset 0 0 12px rgba(61, 220, 151, 0.14);
+}
+button.chip-action.chip-off {
+  background: linear-gradient(180deg, rgba(10, 26, 38, 0.75), rgba(5, 14, 22, 0.85));
+  border-color: var(--line);
+}
+@media (hover: hover) {
+  button.chip-action:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(24, 66, 92, 0.88), rgba(9, 27, 42, 0.92));
+    border-color: var(--accent);
+  }
+}
+button.chip-action:active,
+button.chip-action.is-pressed {
+  transform: scale(0.96);
+}
+button.chip-action.fb-ok {
+  box-shadow: 0 0 0 1.5px var(--ok), 0 0 14px rgba(61, 220, 151, 0.35);
+}
+button.chip-action.fb-err {
+  box-shadow: 0 0 0 1.5px var(--crit);
 }
 .chip-label {
   color: var(--text-dim);
@@ -767,6 +814,10 @@ main {
   grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
   gap: 6px;
 }
+.light-grid {
+  max-height: 100%;
+  overflow-y: auto;
+}
 .annunciators {
   grid-template-columns: repeat(5, 1fr);
   height: 100%;
@@ -781,6 +832,43 @@ main {
   background: rgba(3, 12, 20, 0.55);
   font-size: 13px;
   min-width: 0;
+}
+button.light-action {
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 9px;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: linear-gradient(180deg, rgba(16, 44, 62, 0.72), rgba(6, 18, 28, 0.85));
+  border-color: var(--line-bright);
+  transition: transform 0.06s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
+}
+button.light-action.light-ok {
+  border-color: rgba(61, 220, 151, 0.65);
+  box-shadow: inset 0 0 12px rgba(61, 220, 151, 0.14);
+}
+button.light-action.light-off {
+  background: linear-gradient(180deg, rgba(10, 26, 38, 0.75), rgba(5, 14, 22, 0.85));
+  border-color: var(--line);
+}
+@media (hover: hover) {
+  button.light-action:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(24, 66, 92, 0.88), rgba(9, 27, 42, 0.92));
+    border-color: var(--accent);
+  }
+}
+button.light-action:active,
+button.light-action.is-pressed {
+  transform: scale(0.96);
+}
+button.light-action.fb-ok {
+  box-shadow: 0 0 0 1.5px var(--ok), 0 0 14px rgba(61, 220, 151, 0.35);
+}
+button.light-action.fb-err {
+  box-shadow: 0 0 0 1.5px var(--crit);
 }
 .annunciators .light {
   justify-content: center;
@@ -1328,6 +1416,25 @@ main {
   display: grid;
   place-items: center;
 }
+button.w-field-action {
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  clip-path: none;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: transform 0.06s, box-shadow 0.2s, border-color 0.15s;
+}
+button.w-field-action:active,
+button.w-field-action.is-pressed {
+  transform: scale(0.96);
+}
+button.w-field-action.fb-ok {
+  box-shadow: inset 0 0 0 1.5px var(--ok);
+}
+button.w-field-action.fb-err {
+  box-shadow: inset 0 0 0 1.5px var(--crit);
+}
 .field-value {
   font-family: var(--font-num);
   font-weight: 600;
@@ -1382,8 +1489,14 @@ main {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.deck-key:active:not(:disabled) {
+.deck-key:active:not(:disabled),
+.deck-key.is-pressed:not(:disabled) {
   transform: scale(0.96);
+}
+@media (hover: hover) {
+  .deck-key:hover:not(:disabled):not(.editing) {
+    border-color: var(--key-color);
+  }
 }
 .deck-key .key-led {
   position: absolute;
@@ -1672,6 +1785,21 @@ main {
   font-size: 34px;
   letter-spacing: 0.4em;
   text-align: center;
+}
+
+@media (any-pointer: coarse) {
+  button.chip-action,
+  button.light-action {
+    min-height: 38px;
+    padding: 6px 10px;
+  }
+  .tab {
+    min-height: 40px;
+  }
+  .icon-btn {
+    min-width: 38px;
+    min-height: 38px;
+  }
 }
 
 @media (max-width: 640px) {

@@ -6,6 +6,7 @@ mod demo;
 mod events;
 mod game;
 mod layouts;
+mod logging;
 mod server;
 mod settings;
 mod snapshot;
@@ -47,26 +48,30 @@ fn start_core(app: app::SharedApp) {
 }
 
 fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info,sc_companion=debug".into()),
-        )
-        .init();
+    let data_dir = settings::data_dir();
+    let initial_settings = settings::load(&data_dir.join("settings.json"));
+    let debug_log = logging::DebugLog::new(&data_dir, initial_settings.debug_log);
+    debug_log.init_subscriber();
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        debug_log = debug_log.is_enabled(),
+        log_path = %debug_log.path().display(),
+        "starting SC Companion"
+    );
     let args = args();
 
     if args.headless {
         // Server only, for development, screenshots and running on a second machine.
         let runtime = tokio::runtime::Runtime::new().expect("tokio runtime");
         runtime.block_on(async {
-            start_core(app::App::new(args.demo));
+            start_core(app::App::new(args.demo, debug_log));
             tracing::info!("headless: open http://127.0.0.1:{}", settings::LOCAL_PORT);
             let _ = tokio::signal::ctrl_c().await;
         });
         return;
     }
 
-    let core = app::App::new(args.demo);
+    let core = app::App::new(args.demo, debug_log);
     tauri::Builder::default()
         .setup(move |handle| {
             let app = core.clone();

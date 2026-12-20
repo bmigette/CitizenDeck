@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Bar, Empty, FieldBar, FieldChip, Light, Ring, Stat, type LightState } from '../components/ui'
+import { Bar, Empty, FieldBar, FieldChip, FieldLight, Light, Ring, Stat, type LightState } from '../components/ui'
 import { fmtNumber, levelClass, useField } from '../format'
 import { useStore } from '../store'
 
@@ -17,7 +17,9 @@ export function ShipWidget() {
   const name = useField('veh_name')
   const maker = useField('veh_manufacturer')
   const landed = useField('is_landed')
+  const mode = useField('master_mode')
   if (!useVehicle()) return <NoVehicle />
+  const modeAction = mode.reading?.e === 'SCM' ? 'v_master_mode_set_stealth' : 'v_master_mode_set_scm'
   return (
     <div className="w-ship">
       <div className="ship-head">
@@ -25,7 +27,11 @@ export function ShipWidget() {
         <div className="ship-name">{name.value}</div>
       </div>
       <div className="chips">
-        <FieldChip id="master_mode" />
+        <FieldChip
+          id="master_mode"
+          action={modeAction}
+          matchActions={['v_master_mode_set_scm', 'v_master_mode_set_stealth']}
+        />
         <div className={`chip chip-${landed.on ? 'ok' : 'idle'}`}>
           <span className="chip-value">{landed.on ? t('w.landed') : t('w.flying')}</span>
         </div>
@@ -84,19 +90,25 @@ export function ShieldsWidget() {
   )
 }
 
-const POWER = ['pwr_plants', 'pwr_engines', 'pwr_weapons', 'pwr_shields', 'pwr_shield_emitters', 'pwr_coolers', 'pwr_life_support', 'pwr_gravity_gen', 'pwr_sensors']
-
-function PowerLight({ id }: { id: string }) {
-  const f = useField(id)
-  return <Light state={f.missing ? 'idle' : f.on ? 'ok' : 'off'} label={f.label} />
-}
+const POWER = [
+  'pwr_all',
+  'pwr_plants',
+  'pwr_engines',
+  'pwr_weapons',
+  'pwr_shields',
+  'pwr_shield_emitters',
+  'pwr_coolers',
+  'pwr_life_support',
+  'pwr_gravity_gen',
+  'pwr_sensors',
+]
 
 export function PowerWidget() {
   if (!useVehicle()) return <NoVehicle />
   return (
     <div className="light-grid">
       {POWER.map((id) => (
-        <PowerLight key={id} id={id} />
+        <FieldLight key={id} id={id} />
       ))}
     </div>
   )

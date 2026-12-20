@@ -71,6 +71,19 @@ export function SettingsDrawer({ onClose, onShowUpdate }: { onClose: () => void;
           <p className="muted small">
             SC Companion {state?.version} · {t('settings.aboutText')}
           </p>
+          {local && state && (
+            <>
+              <label className="form-row inline">
+                <input
+                  type="checkbox"
+                  checked={state.debug_log}
+                  onChange={(e) => post('/api/settings', { debug_log: e.target.checked })}
+                />
+                <span>{t('settings.debugLog')}</span>
+              </label>
+              <p className="muted small mono">{state.log_path}</p>
+            </>
+          )}
           <div className="row">
             {state?.update && (
               <button className="primary" onClick={onShowUpdate}>
@@ -78,9 +91,14 @@ export function SettingsDrawer({ onClose, onShowUpdate }: { onClose: () => void;
               </button>
             )}
             {local && (
-              <button onClick={checkUpdates} disabled={checkStatus === 'checking'}>
-                {checkStatus === 'checking' ? t('update.checking') : t('update.check')}
-              </button>
+              <>
+                <button onClick={checkUpdates} disabled={checkStatus === 'checking'}>
+                  {checkStatus === 'checking' ? t('update.checking') : t('update.check')}
+                </button>
+                <button onClick={() => api('/api/logs/open', { method: 'POST' }).catch(console.error)}>
+                  {t('settings.openLogs')}
+                </button>
+              </>
             )}
           </div>
           {checkStatus === 'upToDate' && <p className="ok small">{t('update.upToDate')}</p>}

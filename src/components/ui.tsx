@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
-import { levelClass, useField } from '../format'
+import { useTranslation } from 'react-i18next'
+import { useActionTrigger } from '../actions'
+import { fieldActiveState, levelClass, useField } from '../format'
 import type { Reading } from '../types'
 
 /** Label over a value, colored by the field's warning level. */
@@ -90,16 +92,79 @@ export function Light({ state, label, flash, title }: { state: LightState; label
   )
 }
 
-/** An on/off/not-installed chip bound to a catalog field. */
-export function FieldChip({ id, label }: { id: string; label?: string }) {
+/** A power/status light bound to a catalog field; becomes a clickable toggle when the field has an action. */
+export function FieldLight({ id, label }: { id: string; label?: string }) {
+  const { t } = useTranslation()
   const f = useField(id)
-  const state: LightState =
-    f.missing || f.reading?.e === 'NI' ? 'idle' : f.on === undefined ? 'ok' : f.on ? 'ok' : 'off'
+  const action = f.def?.toggle ?? undefined
+  const { editing, actionsAllowed, feedback, pressed, trigger, pointerProps } = useActionTrigger(action)
+  const state: LightState = f.missing ? 'idle' : f.on ? 'ok' : 'off'
+  const text = label ?? f.label
+  const interactive = Boolean(action && !f.missing && !editing && actionsAllowed)
+
+  if (!interactive) {
+    return <Light state={state} label={text} title={action && !actionsAllowed ? t('w.deckDisabled') : text} />
+  }
+
   return (
-    <div className={`chip chip-${state}`} title={f.label}>
+    <button
+      type="button"
+      className={`light light-action light-${state} no-drag ${pressed ? 'is-pressed' : ''} ${feedback ? `fb-${feedback}` : ''}`}
+      onClick={trigger}
+      aria-pressed={f.on}
+      title={text}
+      {...pointerProps}
+    >
+      <span className="light-dot" />
+      <span className="light-label">{text}</span>
+    </button>
+  )
+}
+
+/** An on/off/not-installed chip bound to a catalog field; clickable/tappable when it has a game action. */
+export function FieldChip({
+  id,
+  label,
+  action,
+  matchActions,
+}: {
+  id: string
+  label?: string
+  action?: string
+  matchActions?: string[]
+}) {
+  const { t } = useTranslation()
+  const f = useField(id)
+  const resolvedAction = action ?? f.def?.toggle ?? undefined
+  const { editing, actionsAllowed, feedback, pressed, trigger, pointerProps } = useActionTrigger(resolvedAction, {
+    matchActions,
+  })
+  const active = fieldActiveState(f)
+  const state: LightState =
+    f.missing || f.reading?.e === 'NI' ? 'idle' : active === undefined ? 'ok' : active ? 'ok' : 'off'
+  const interactive = Boolean(resolvedAction && !f.missing && f.reading?.e !== 'NI' && !editing && actionsAllowed)
+
+  if (!interactive) {
+    return (
+      <div className={`chip chip-${state}`} title={resolvedAction && !actionsAllowed ? t('w.deckDisabled') : f.label}>
+        <span className="chip-label">{label ?? f.label}</span>
+        <span className="chip-value">{f.value}</span>
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      className={`chip chip-action chip-${state} no-drag ${pressed ? 'is-pressed' : ''} ${feedback ? `fb-${feedback}` : ''}`}
+      onClick={trigger}
+      aria-pressed={active}
+      title={f.label}
+      {...pointerProps}
+    >
       <span className="chip-label">{label ?? f.label}</span>
       <span className="chip-value">{f.value}</span>
-    </div>
+    </button>
   )
 }
 

@@ -70,6 +70,8 @@
     "lastSeen": "last seen {{when}}",
     "about": "About",
     "aboutText": "Free, non-commercial fan tool. Uses the Star Citizen telemetry SDK under the Star Citizen Developer Terms and prices from UEX Corp. Not affiliated with Cloud Imperium Games.",
+    "debugLog": "Save debug log to disk",
+    "openLogs": "Open log folder",
     "localOnly": "Only available on the PC running SC Companion."
   },
   "edit": {

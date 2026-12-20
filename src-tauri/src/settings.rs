@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 pub const LOCAL_PORT: u16 = 47800;
 pub const DEFAULT_REMOTE_PORT: u16 = 47801;
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -18,6 +22,9 @@ pub struct Settings {
     pub telemetry_addr: Option<String>,
     /// Play generated data instead of connecting to the game.
     pub demo: bool,
+    /// Write debug logs to `%APPDATA%\SCCompanion\logs\sc-companion.log`. Enabled by default.
+    #[serde(default = "default_true")]
+    pub debug_log: bool,
     pub remote: RemoteSettings,
     pub uex: UexSettings,
 }
@@ -72,6 +79,7 @@ impl Default for Settings {
             manual_passphrase: None,
             telemetry_addr: None,
             demo: false,
+            debug_log: true,
             remote: RemoteSettings::default(),
             uex: UexSettings::default(),
         }

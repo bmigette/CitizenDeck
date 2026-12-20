@@ -23,6 +23,12 @@ interface Session {
   start_uec: number
 }
 
+interface ActionPulse {
+  name: string
+  status: string
+  seq: number
+}
+
 interface Store {
   link: 'connecting' | 'online' | 'offline'
   access: Access | null
@@ -40,6 +46,8 @@ interface Store {
   layouts: LayoutDoc[]
   /** Newest first. */
   events: FeedEvent[]
+  /** Last action triggered from any connected device. */
+  lastAction: ActionPulse | null
   setLink: (link: Store['link']) => void
   setAccess: (access: Access) => void
   setState: (state: StateView) => void
@@ -63,6 +71,7 @@ export const useStore = create<Store>((set, get) => ({
   session: null,
   layouts: [],
   events: [],
+  lastAction: null,
   setLink: (link) => set({ link }),
   setAccess: (access) => set({ access }),
   setState: (state) => set({ state }),
@@ -90,6 +99,15 @@ export const useStore = create<Store>((set, get) => ({
         break
       case 'event':
         set({ events: [msg.event, ...get().events].slice(0, 60) })
+        break
+      case 'action':
+        set({
+          lastAction: {
+            name: String(msg.name ?? ''),
+            status: String(msg.status ?? ''),
+            seq: (get().lastAction?.seq ?? 0) + 1,
+          },
+        })
         break
       case 'frame': {
         const readings: Record<string, Reading> = msg.full ? {} : { ...get().readings }

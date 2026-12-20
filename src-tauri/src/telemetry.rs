@@ -1,6 +1,7 @@
 //! Owns the telemetry task (live game or demo) and the channels the rest of the app reads.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use parking_lot::{Mutex, RwLock};
@@ -8,6 +9,7 @@ use sc_telemetry_client::{
     stream, trigger_game_action, ConnectionStatus, Dial, Passphrase, Receivers,
 };
 use serde::Serialize;
+use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 
 use crate::demo;
@@ -53,6 +55,9 @@ pub struct Hub {
     addr: RwLock<Option<String>>,
     last_trigger: Mutex<HashMap<String, Instant>>,
     demo_started: Mutex<Option<tokio::time::Instant>>,
+    demo_state: Arc<Mutex<demo::DemoState>>,
+    demo_notify: Arc<Notify>,
+    frame_notify: Arc<Notify>,
 }
 
 #[derive(Debug, Serialize)]
@@ -72,7 +77,14 @@ impl Hub {
             addr: RwLock::new(None),
             last_trigger: Mutex::new(HashMap::new()),
             demo_started: Mutex::new(None),
+            demo_state: Arc::new(Mutex::new(demo::DemoState::default())),
+            demo_notify: Arc::new(Notify::new()),
+            frame_notify: Arc::new(Notify::new()),
         }
+    }
+
+    pub fn frame_notify(&self) -> Arc<Notify> {
+        self.frame_notify.clone()
     }
 
     /// Seconds into the demo loop, for timed screenshots. `None` outside demo mode.
@@ -99,7 +111,15 @@ impl Hub {
             *self.addr.write() = None;
             let start = tokio::time::Instant::now();
             *self.demo_started.lock() = Some(start);
-            *task = Task::Demo(tokio::spawn(demo::run(senders, start)));
+            *self.demo_state.lock() = demo::DemoState::default();
+            tracing::info!("telemetry hub started in demo mode");
+            *task = Task::Demo(tokio::spawn(demo::run(
+                senders,
+                start,
+                self.demo_state.clone(),
+                self.demo_notify.clone(),
+                self.frame_notify.clone(),
+            )));
             return;
         }
         *self.demo_started.lock() = None;
@@ -109,10 +129,12 @@ impl Hub {
             *self.mode.write() = Mode::NeedsSetup;
             *self.addr.write() = None;
             *task = Task::None;
+            tracing::debug!("telemetry hub waiting for setup (no passphrase)");
             return;
         };
         *self.mode.write() = Mode::Live;
         *self.addr.write() = Some(addr.clone());
+        tracing::info!("telemetry hub connecting to live endpoint {addr}");
         *task = Task::Live(stream::spawn(
             Dial {
                 addr,
@@ -177,6 +199,9 @@ impl Hub {
             last.insert(name.to_owned(), now);
         }
         if *self.mode.read() == Mode::Demo {
+            self.demo_state.lock().apply_action(name);
+            self.demo_notify.notify_one();
+            tracing::debug!(action = name, hold_ms = ?hold_ms, "triggered demo action");
             return Ok("ok");
         }
         let link = self.receivers.read().channel.borrow().clone();
@@ -187,7 +212,7 @@ impl Hub {
         let status = trigger_game_action(&link, name, hold)
             .await
             .map_err(|e| e.to_string())?;
-        Ok(match status.as_str_name() {
+        let mapped = match status.as_str_name() {
             "TRIGGER_GAME_ACTION_STATUS_OK" => "ok",
             "TRIGGER_GAME_ACTION_STATUS_UNKNOWN_ACTION" => "unknown_action",
             "TRIGGER_GAME_ACTION_STATUS_MAP_INACTIVE" => "map_inactive",
@@ -195,7 +220,9 @@ impl Hub {
             "TRIGGER_GAME_ACTION_STATUS_HOLD_NOT_ALLOWED" => "hold_not_allowed",
             "TRIGGER_GAME_ACTION_STATUS_FILTERED" => "filtered",
             _ => "failed",
-        })
+        };
+        tracing::debug!(action = name, hold_ms = ?hold, status = mapped, "triggered live action");
+        Ok(mapped)
     }
 }
 

@@ -11,6 +11,7 @@ use tokio::task::JoinHandle;
 
 use crate::game::{self, GameInfo};
 use crate::layouts;
+use crate::logging::DebugLog;
 use crate::settings::{self, Settings};
 use crate::snapshot::{self, Snapshot};
 use crate::telemetry::{Hub, Status};
@@ -60,6 +61,8 @@ pub struct App {
     pub events: Mutex<crate::events::Log>,
     /// Newer GitHub release, when one is available.
     pub update: RwLock<Option<UpdateInfo>>,
+    /// File-backed debug logger, enabled by default.
+    pub debug_log: DebugLog,
     /// The (demo, addr, passphrase) the hub runs with, to restart only on a change.
     applied: Mutex<Option<(bool, String, Option<String>)>>,
     pub force_demo: bool,
@@ -73,6 +76,8 @@ pub struct StateView {
     pub status: Status,
     pub game: GameInfo,
     pub demo: bool,
+    pub debug_log: bool,
+    pub log_path: PathBuf,
     pub manual_passphrase: bool,
     pub channel_override: Option<PathBuf>,
     pub cargo_scu: Option<u32>,
@@ -97,10 +102,11 @@ pub struct DeviceView {
 }
 
 impl App {
-    pub fn new(force_demo: bool) -> SharedApp {
+    pub fn new(force_demo: bool, debug_log: DebugLog) -> SharedApp {
         let dir = settings::data_dir();
         let settings_path = dir.join("settings.json");
         let settings = settings::load(&settings_path);
+        debug_log.set_enabled(settings.debug_log);
         let (bus, _) = broadcast::channel(64);
         let (live, _) = watch::channel(Arc::new(Live::default()));
         Arc::new(Self {
@@ -116,6 +122,7 @@ impl App {
             remote_task: Mutex::new(None),
             events: Mutex::new(crate::events::Log::default()),
             update: RwLock::new(None),
+            debug_log,
             applied: Mutex::new(None),
             force_demo,
         })
@@ -134,6 +141,8 @@ impl App {
             status: self.hub.status(),
             game: self.game.read().clone(),
             demo: s.demo || self.force_demo,
+            debug_log: self.debug_log.is_enabled(),
+            log_path: self.debug_log.path().to_path_buf(),
             manual_passphrase: s.manual_passphrase.is_some(),
             channel_override: s.channel_path.clone(),
             cargo_scu: s.uex.cargo_scu,
@@ -182,6 +191,11 @@ impl App {
 
     pub fn broadcast_layouts(&self) {
         let msg = serde_json::json!({ "t": "layouts", "layouts": self.layouts.all() });
+        let _ = self.bus.send(msg.to_string());
+    }
+
+    pub fn broadcast_action(&self, name: &str, status: &str) {
+        let msg = serde_json::json!({ "t": "action", "name": name, "status": status });
         let _ = self.bus.send(msg.to_string());
     }
 
@@ -281,14 +295,18 @@ pub fn spawn_game_watcher(app: SharedApp) {
     });
 }
 
-/// Turns the newest frame into a [`Live`] value ten times a second.
+/// Turns the newest frame into a [`Live`] value ten times a second (and immediately on action updates).
 pub fn spawn_pump(app: SharedApp) {
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_millis(100));
+        let frame_notify = app.hub.frame_notify();
         let mut seq: u64 = 0;
         let mut session: Option<Session> = None;
         loop {
-            tick.tick().await;
+            tokio::select! {
+                _ = tick.tick() => {}
+                _ = frame_notify.notified() => {}
+            }
             let receivers = app.hub.receivers();
             let snapshot = {
                 let frame = receivers.frames.borrow();

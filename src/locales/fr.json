@@ -70,6 +70,8 @@
     "lastSeen": "vu {{when}}",
     "about": "À propos",
     "aboutText": "Outil de fan gratuit et non commercial. Utilise le SDK de télémétrie Star Citizen selon les Star Citizen Developer Terms et les prix de UEX Corp. Non affilié à Cloud Imperium Games.",
+    "debugLog": "Enregistrer le journal de débogage sur le disque",
+    "openLogs": "Ouvrir le dossier des journaux",
     "localOnly": "Disponible uniquement sur le PC qui exécute SC Companion."
   },
   "edit": {
