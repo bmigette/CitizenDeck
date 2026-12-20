@@ -63,14 +63,14 @@ export function FieldBar({ id, label, tone }: { id: string; label?: string; tone
   )
 }
 
-export function Ring({ ratio, children, level, size = 100 }: { ratio: number; children?: ReactNode; level?: Reading['l']; size?: number }) {
+export function Ring({ ratio, children, level }: { ratio: number; children?: ReactNode; level?: Reading['l'] }) {
   const r = 42
   const c = 2 * Math.PI * r
   const arc = 0.75 // 270° gauge
   const filled = Math.max(0, Math.min(1, ratio)) * arc * c
   return (
     <div className={`ring ${levelClass(level)}`}>
-      <svg viewBox="0 0 100 100" width={size} height={size} preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
         <circle cx="50" cy="50" r={r} className="ring-track" strokeDasharray={`${arc * c} ${c}`} transform="rotate(135 50 50)" />
         <circle cx="50" cy="50" r={r} className="ring-fill" strokeDasharray={`${filled} ${c}`} transform="rotate(135 50 50)" />
       </svg>
