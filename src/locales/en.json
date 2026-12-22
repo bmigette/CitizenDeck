@@ -79,6 +79,9 @@
     "newLayout": "New layout",
     "rename": "Rename",
     "duplicate": "Duplicate",
+    "clone": "Clone",
+    "clonePrompt": "Clone name",
+    "cloneDefaultName": "{{name}} (copy)",
     "deleteLayout": "Delete layout",
     "reset": "Reset default layouts",
     "resetConfirm": "Replace all layouts with the defaults?",
@@ -325,6 +328,47 @@
   },
   "layoutNames": {
     "command": "Command"
+  },
+  "autoSwitch": {
+    "title": "Device & auto-switch",
+    "buttonTitle": "Default layout and automatic switching rules for this device",
+    "sharedNote": "Layouts are shared across all devices. Clone a layout to make a custom variant, then pick this device's active layout.",
+    "defaultLayout": "Default active layout (this device)",
+    "autoByScreen": "Automatic by screen size",
+    "enable": "Switch automatically on game events",
+    "liveNow": "Currently in game:",
+    "priorityHint": "Rules run top to bottom: the first match wins. Otherwise your default layout is shown.",
+    "empty": "No automatic rules yet. Add one to switch layouts for a specific ship or mode.",
+    "addRule": "Add rule",
+    "ruleEnabled": "Rule enabled",
+    "trigger": "Event",
+    "value": "Condition",
+    "targetLayout": "Target layout",
+    "shipPlaceholder": "e.g. Prospector, Cutlass Black, Drake…",
+    "useCurrentShip": "Use current ship ({{ship}})",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "activeTooltip": "Switched automatically by a rule",
+    "resumeAuto": "Resume automatic switching",
+    "triggers": {
+      "ship": "Enter specific ship",
+      "context": "Activity / context",
+      "operator_mode": "Operator mode",
+      "master_mode": "Master mode",
+      "locomotion": "Locomotion",
+      "vehicle_type": "Vehicle type",
+      "crew_role": "Crew role",
+      "landed": "Flight state",
+      "armistice": "Armistice zone"
+    },
+    "landedValues": {
+      "landed": "Landed / docked",
+      "flying": "Flying"
+    },
+    "armisticeValues": {
+      "in": "In armistice zone",
+      "out": "Outside armistice (weapons free)"
+    }
   },
   "update": {
     "title": "Update available",

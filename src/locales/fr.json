@@ -79,6 +79,9 @@
     "newLayout": "Nouvelle disposition",
     "rename": "Renommer",
     "duplicate": "Dupliquer",
+    "clone": "Cloner",
+    "clonePrompt": "Nom du clone",
+    "cloneDefaultName": "{{name}} (copie)",
     "deleteLayout": "Supprimer la disposition",
     "reset": "Restaurer les dispositions par défaut",
     "resetConfirm": "Remplacer toutes les dispositions par celles par défaut ?",
@@ -427,6 +430,47 @@
   },
   "layoutNames": {
     "command": "Commandement"
+  },
+  "autoSwitch": {
+    "title": "Appareil & changement automatique",
+    "buttonTitle": "Disposition par défaut et règles automatiques de cet appareil",
+    "sharedNote": "Les dispositions sont partagées entre tous vos appareils. Clonez-en une pour créer une variante dédiée, puis choisissez la disposition active de cet appareil.",
+    "defaultLayout": "Disposition active par défaut (cet appareil)",
+    "autoByScreen": "Automatique selon la taille d'écran",
+    "enable": "Changer automatiquement sur les événements du jeu",
+    "liveNow": "En jeu actuellement :",
+    "priorityHint": "Les règles sont testées de haut en bas : la première qui correspond l'emporte. Sinon, la disposition par défaut s'affiche.",
+    "empty": "Aucune règle automatique. Ajoutez-en une pour basculer automatiquement sur un vaisseau ou un mode.",
+    "addRule": "Ajouter une règle",
+    "ruleEnabled": "Règle activée",
+    "trigger": "Événement",
+    "value": "Condition",
+    "targetLayout": "Disposition cible",
+    "shipPlaceholder": "ex. Prospector, Cutlass Black, Drake…",
+    "useCurrentShip": "Utiliser le vaisseau actuel ({{ship}})",
+    "moveUp": "Monter la priorité",
+    "moveDown": "Baisser la priorité",
+    "activeTooltip": "Changé automatiquement par une règle",
+    "resumeAuto": "Revenir au changement automatique",
+    "triggers": {
+      "ship": "Entrer dans un vaisseau",
+      "context": "Situation / activité",
+      "operator_mode": "Mode opérateur",
+      "master_mode": "Mode principal (MM)",
+      "locomotion": "Déplacement",
+      "vehicle_type": "Type de véhicule",
+      "crew_role": "Rôle d'équipage",
+      "landed": "État de vol",
+      "armistice": "Zone d'armistice"
+    },
+    "landedValues": {
+      "landed": "Posé / amarré",
+      "flying": "En vol"
+    },
+    "armisticeValues": {
+      "in": "En zone d'armistice",
+      "out": "Hors armistice (armes libres)"
+    }
   },
   "update": {
     "title": "Mise à jour disponible",

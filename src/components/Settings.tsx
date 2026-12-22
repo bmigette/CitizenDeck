@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from '../api'
+import { api, saveRemoteDevicePrefs } from '../api'
 import { fmtAgo } from '../format'
 import { LANGUAGES } from '../i18n'
 import { useStore } from '../store'
@@ -177,6 +177,7 @@ function GameSection({ state }: { state: StateView }) {
 
 function RemoteSection({ state }: { state: StateView }) {
   const { t, i18n } = useTranslation()
+  const layouts = useStore((s) => s.layouts)
   const [pair, setPair] = useState<{ code: string; url: string | null; qr?: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -230,15 +231,41 @@ function RemoteSection({ state }: { state: StateView }) {
           <h4>{t('settings.devices')}</h4>
           {state.remote.devices.length === 0 && <p className="muted small">{t('settings.noDevices')}</p>}
           <ul className="devices">
-            {state.remote.devices.map((d) => (
-              <li key={d.id}>
-                <span>{d.name}</span>
-                <span className="muted small">{t('settings.lastSeen', { when: fmtAgo(d.last_seen_unix, i18n.language) })}</span>
-                <button className="danger" onClick={() => api(`/api/devices/${d.id}`, { method: 'DELETE' })}>
-                  {t('settings.revoke')}
-                </button>
-              </li>
-            ))}
+            {state.remote.devices.map((d) => {
+              const ruleCount = d.prefs?.rules?.filter((r) => r.enabled).length ?? 0
+              return (
+                <li key={d.id}>
+                  <div className="device-meta">
+                    <span>{d.name}</span>
+                    <span className="muted small">
+                      {t('settings.lastSeen', { when: fmtAgo(d.last_seen_unix, i18n.language) })}
+                      {ruleCount > 0 ? ` · ⚡ ${ruleCount}` : ''}
+                    </span>
+                  </div>
+                  <select
+                    className="device-layout-select"
+                    value={d.prefs?.layout_id ?? ''}
+                    aria-label={t('app.layout')}
+                    onChange={(e) =>
+                      saveRemoteDevicePrefs(d.id, {
+                        ...(d.prefs ?? { layout_id: null, auto_switch: true, rules: [] }),
+                        layout_id: e.target.value || null,
+                      }).catch(console.error)
+                    }
+                  >
+                    <option value="">{t('autoSwitch.autoByScreen')}</option>
+                    {layouts.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name || t(`layoutNames.${l.id}`, { defaultValue: l.id })}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="danger" onClick={() => api(`/api/devices/${d.id}`, { method: 'DELETE' })}>
+                    {t('settings.revoke')}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         </>
       )}

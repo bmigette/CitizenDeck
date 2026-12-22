@@ -74,6 +74,31 @@ export interface UpdateInfo {
   published_at: string | null
 }
 
+export type LayoutTrigger =
+  | 'ship'
+  | 'context'
+  | 'operator_mode'
+  | 'master_mode'
+  | 'locomotion'
+  | 'vehicle_type'
+  | 'crew_role'
+  | 'landed'
+  | 'armistice'
+
+export interface LayoutRule {
+  id: string
+  layout_id: string
+  enabled: boolean
+  trigger: LayoutTrigger
+  value: string
+}
+
+export interface DevicePrefs {
+  layout_id: string | null
+  auto_switch: boolean
+  rules: LayoutRule[]
+}
+
 export interface StateView {
   version: string
   status: {
@@ -100,11 +125,12 @@ export interface StateView {
   manual_passphrase: boolean
   channel_override: string | null
   cargo_scu: number | null
+  local_prefs: DevicePrefs
   remote: {
     enabled: boolean
     port: number
     url: string | null
-    devices: { id: string; name: string; created_unix: number; last_seen_unix: number }[]
+    devices: { id: string; name: string; created_unix: number; last_seen_unix: number; prefs: DevicePrefs }[]
   }
   update: UpdateInfo | null
 }

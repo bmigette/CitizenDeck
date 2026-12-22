@@ -2,7 +2,13 @@
 
 All notable changes to **Citizen Deck** (formerly *SC Companion*) are documented in this file.
 
-## [Unreleased]
+## [0.2.5] - 2026-12-22
+
+### Added
+- **Layout cloning**: Clone any shared layout with a custom name and fresh widget/tab IDs from the edit bar or the device preferences modal (`⚡`), keeping layouts shared globally rather than forked per device.
+- **Server-saved active layout per device**: Each device (PC and every paired phone/tablet) persists its active/default layout preference in `settings.json` via `/api/device/prefs`, and paired devices' active layouts can also be assigned live from **Settings › Phones & tablets**.
+- **Event-based automatic layout switching**: Configure ordered per-device auto-switch rules (`⚡`) to switch layouts automatically when entering a specific ship (with UEX ship autocomplete and one-click current-ship fill), changing activity/context, operator mode, master mode, locomotion, vehicle type, crew role, flight state (landed/flying), or armistice zone, with temporary manual override and one-click resume.
+- **Android companion app & installable web app**: Added full-screen WebView Android app (`android/`) that discovers the PC on the LAN, keeps the screen awake, and uses the built-in pairing flow, plus 192/512 PNG & maskable web app manifest icons and `apple-touch-icon`.
 
 ### Changed
 - **Renamed to Citizen Deck**: Renamed the project, desktop app, binary (`citizen-deck`), Tauri identifier (`com.bmigette.citizendeck`), repository (`bmigette/CitizenDeck`), debug log (`%APPDATA%\CitizenDeck\logs\citizen-deck.log`), and backup file (`user.cfg.citizendeck.bak`). Existing `%APPDATA%\SCCompanion` settings, layouts, and browser pairing tokens are automatically migrated on first run.

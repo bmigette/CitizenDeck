@@ -12,7 +12,7 @@ use tokio::task::JoinHandle;
 use crate::game::{self, GameInfo};
 use crate::layouts;
 use crate::logging::DebugLog;
-use crate::settings::{self, Settings};
+use crate::settings::{self, DevicePrefs, Settings};
 use crate::snapshot::{self, Snapshot};
 use crate::telemetry::{Hub, Status};
 use crate::uex::Uex;
@@ -81,6 +81,7 @@ pub struct StateView {
     pub manual_passphrase: bool,
     pub channel_override: Option<PathBuf>,
     pub cargo_scu: Option<u32>,
+    pub local_prefs: DevicePrefs,
     pub remote: RemoteView,
     pub update: Option<UpdateInfo>,
 }
@@ -99,6 +100,7 @@ pub struct DeviceView {
     pub name: String,
     pub created_unix: u64,
     pub last_seen_unix: u64,
+    pub prefs: DevicePrefs,
 }
 
 impl App {
@@ -146,6 +148,7 @@ impl App {
             manual_passphrase: s.manual_passphrase.is_some(),
             channel_override: s.channel_path.clone(),
             cargo_scu: s.uex.cargo_scu,
+            local_prefs: s.local_prefs.clone(),
             remote: RemoteView {
                 enabled: s.remote.enabled,
                 port: s.remote.port,
@@ -159,6 +162,7 @@ impl App {
                         name: d.name.clone(),
                         created_unix: d.created_unix,
                         last_seen_unix: d.last_seen_unix,
+                        prefs: d.prefs.clone(),
                     })
                     .collect(),
             },
@@ -197,6 +201,44 @@ impl App {
     pub fn broadcast_action(&self, name: &str, status: &str) {
         let msg = serde_json::json!({ "t": "action", "name": name, "status": status });
         let _ = self.bus.send(msg.to_string());
+    }
+
+    pub fn broadcast_device_prefs(&self, device_id: Option<&str>, prefs: &DevicePrefs) {
+        let msg = serde_json::json!({
+            "t": "device_prefs",
+            "device_id": device_id,
+            "prefs": prefs,
+        });
+        let _ = self.bus.send(msg.to_string());
+    }
+
+    /// Reads the saved preferences for the local PC (`None`) or a paired device (`Some(id)`).
+    pub fn device_prefs(&self, device_id: Option<&str>) -> Option<DevicePrefs> {
+        let s = self.settings.read();
+        match device_id {
+            None => Some(s.local_prefs.clone()),
+            Some(id) => s.remote.devices.iter().find(|d| d.id == id).map(|d| d.prefs.clone()),
+        }
+    }
+
+    /// Updates and saves the preferences for the local PC (`None`) or a paired device (`Some(id)`).
+    pub fn set_device_prefs(&self, device_id: Option<&str>, prefs: DevicePrefs) -> bool {
+        {
+            let mut s = self.settings.write();
+            match device_id {
+                None => s.local_prefs = prefs.clone(),
+                Some(id) => {
+                    let Some(dev) = s.remote.devices.iter_mut().find(|d| d.id == id) else {
+                        return false;
+                    };
+                    dev.prefs = prefs.clone();
+                }
+            }
+        }
+        self.save_settings();
+        self.broadcast_device_prefs(device_id, &prefs);
+        self.broadcast_state();
+        true
     }
 
     /// Re-reads the game folder and restarts telemetry when what it needs has changed.

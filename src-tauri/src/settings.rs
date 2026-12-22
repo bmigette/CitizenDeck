@@ -25,8 +25,46 @@ pub struct Settings {
     /// Write debug logs to `%APPDATA%\CitizenDeck\logs\citizen-deck.log`. Enabled by default.
     #[serde(default = "default_true")]
     pub debug_log: bool,
+    /// Active layout preference and auto-switch rules for the local PC window.
+    #[serde(default)]
+    pub local_prefs: DevicePrefs,
     pub remote: RemoteSettings,
     pub uex: UexSettings,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct DevicePrefs {
+    /// Preferred/default active layout ID for this device.
+    pub layout_id: Option<String>,
+    /// Whether event-based automatic layout switching is enabled on this device.
+    #[serde(default = "default_true")]
+    pub auto_switch: bool,
+    /// Ordered auto-switch rules (first matching enabled rule wins).
+    #[serde(default)]
+    pub rules: Vec<LayoutRule>,
+}
+
+impl Default for DevicePrefs {
+    fn default() -> Self {
+        Self {
+            layout_id: None,
+            auto_switch: true,
+            rules: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct LayoutRule {
+    pub id: String,
+    pub layout_id: String,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    /// Trigger kind: `ship`, `context`, `operator_mode`, `master_mode`, `locomotion`,
+    /// `vehicle_type`, `crew_role`, `landed`, `armistice`.
+    pub trigger: String,
+    pub value: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -57,6 +95,8 @@ pub struct PairedDevice {
     pub created_unix: u64,
     #[serde(default)]
     pub last_seen_unix: u64,
+    #[serde(default)]
+    pub prefs: DevicePrefs,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -80,6 +120,7 @@ impl Default for Settings {
             telemetry_addr: None,
             demo: false,
             debug_log: true,
+            local_prefs: DevicePrefs::default(),
             remote: RemoteSettings::default(),
             uex: UexSettings::default(),
         }
@@ -163,5 +204,43 @@ mod tests {
         assert_eq!(std::fs::read_to_string(target.join("settings.json")).unwrap(), r#"{"demo":false}"#);
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn device_prefs_roundtrip_and_legacy_defaults() {
+        // Legacy settings.json without local_prefs or device prefs loads cleanly.
+        let legacy: Settings = serde_json::from_str(
+            r#"{
+                "demo": true,
+                "remote": {
+                    "enabled": true,
+                    "port": 47801,
+                    "devices": [{
+                        "id": "abc123",
+                        "name": "Pixel",
+                        "token_hash": "deadbeef",
+                        "created_unix": 100
+                    }]
+                }
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(legacy.local_prefs, DevicePrefs::default());
+        assert!(legacy.local_prefs.auto_switch);
+        assert_eq!(legacy.remote.devices[0].prefs, DevicePrefs::default());
+
+        // Prefs with rules round-trip cleanly.
+        let mut s = legacy;
+        s.local_prefs.layout_id = Some("cockpit".to_owned());
+        s.local_prefs.rules.push(LayoutRule {
+            id: "r1".to_owned(),
+            layout_id: "mining-clone".to_owned(),
+            enabled: true,
+            trigger: "ship".to_owned(),
+            value: "Prospector".to_owned(),
+        });
+        let json = serde_json::to_string(&s).unwrap();
+        let back: Settings = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.local_prefs, s.local_prefs);
     }
 }

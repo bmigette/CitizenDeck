@@ -2,7 +2,7 @@
 // paired phones and tablets (device token).
 
 import { useStore } from './store'
-import type { LayoutDoc } from './types'
+import type { DevicePrefs, LayoutDoc } from './types'
 
 const TOKEN_KEY = 'cd.token'
 const LEGACY_TOKEN_KEY = 'scc.token'
@@ -58,6 +58,14 @@ export const saveLayout = (layout: LayoutDoc) =>
   api(`/api/layouts/${encodeURIComponent(layout.id)}`, { method: 'PUT', json: layout })
 
 export const deleteLayout = (id: string) => api(`/api/layouts/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+export const saveDevicePrefs = (prefs: DevicePrefs) =>
+  api<DevicePrefs>('/api/device/prefs', { method: 'PUT', json: prefs })
+
+export const saveRemoteDevicePrefs = (deviceId: string, prefs: DevicePrefs) =>
+  api<DevicePrefs>(`/api/devices/${encodeURIComponent(deviceId)}/prefs`, { method: 'PUT', json: prefs })
+
+export const fetchShips = () => api<string[]>('/api/ships')
 
 export const triggerAction = (name: string, hold_ms?: number) =>
   api<{ status: string }>('/api/action', { method: 'POST', json: { name, hold_ms } })

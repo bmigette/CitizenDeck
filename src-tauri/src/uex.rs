@@ -255,6 +255,25 @@ impl Uex {
         })
     }
 
+    /// Sorted list of known vehicle names from UEX cache, for ship rule autocomplete.
+    pub fn vehicle_names(&self) -> Vec<String> {
+        let cache = self.cache.read();
+        let mut names: Vec<String> = cache
+            .vehicles
+            .iter()
+            .filter_map(|v| {
+                v.name_full
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty())
+                    .or_else(|| (!v.name.trim().is_empty()).then_some(v.name.as_str()))
+                    .map(|s| s.trim().to_owned())
+            })
+            .collect();
+        names.sort_by_key(|a| a.to_ascii_lowercase());
+        names.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+        names
+    }
+
     /// Refreshes now if the cache is older than an hour, then every hour.
     pub fn spawn_refresh(self: &Arc<Self>) {
         let this = self.clone();

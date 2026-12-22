@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 use crate::app::{lan_url, PairCode, SharedApp};
-use crate::settings::{now_unix, PairedDevice};
+use crate::settings::{now_unix, DevicePrefs, LayoutRule, PairedDevice};
 
 #[derive(RustEmbed)]
 #[folder = "../dist"]
@@ -52,13 +52,37 @@ fn is_local_host(value: &str) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "[::1]" | "tauri.localhost")
 }
 
-fn access(app: &SharedApp, peer: SocketAddr, headers: &HeaderMap, query_token: Option<&str>) -> Access {
+#[derive(Clone, PartialEq, Eq, Debug)]
+enum Identity {
+    Local,
+    Device(String),
+    Anonymous,
+}
+
+impl Identity {
+    fn access(&self) -> Access {
+        match self {
+            Identity::Local => Access::Local,
+            Identity::Device(_) => Access::Device,
+            Identity::Anonymous => Access::Anonymous,
+        }
+    }
+
+    fn device_id(&self) -> Option<&str> {
+        match self {
+            Identity::Device(id) => Some(id.as_str()),
+            _ => None,
+        }
+    }
+}
+
+fn identify(app: &SharedApp, peer: SocketAddr, headers: &HeaderMap, query_token: Option<&str>) -> Identity {
     let header_str = |name: header::HeaderName| headers.get(name).and_then(|v| v.to_str().ok());
     if peer.ip().is_loopback()
         && header_str(header::HOST).is_some_and(is_local_host)
         && header_str(header::ORIGIN).is_none_or(is_local_host)
     {
-        return Access::Local;
+        return Identity::Local;
     }
     let token = header_str(header::AUTHORIZATION)
         .and_then(|v| v.strip_prefix("Bearer "))
@@ -66,11 +90,17 @@ fn access(app: &SharedApp, peer: SocketAddr, headers: &HeaderMap, query_token: O
     if let Some(token) = token {
         let hash = hash_token(token);
         let s = app.settings.read();
-        if s.remote.enabled && s.remote.devices.iter().any(|d| d.token_hash == hash) {
-            return Access::Device;
+        if s.remote.enabled {
+            if let Some(d) = s.remote.devices.iter().find(|d| d.token_hash == hash) {
+                return Identity::Device(d.id.clone());
+            }
         }
     }
-    Access::Anonymous
+    Identity::Anonymous
+}
+
+fn access(app: &SharedApp, peer: SocketAddr, headers: &HeaderMap, query_token: Option<&str>) -> Access {
+    identify(app, peer, headers, query_token).access()
 }
 
 type ApiResult = Result<Response, (StatusCode, Json<Value>)>;
@@ -109,6 +139,9 @@ pub fn router(app: SharedApp) -> Router {
         .route("/api/layouts", get(layouts_all))
         .route("/api/layouts/reset", post(layouts_reset))
         .route("/api/layouts/{id}", put(layout_put).delete(layout_delete))
+        .route("/api/device/prefs", get(device_prefs_get).put(device_prefs_put))
+        .route("/api/devices/{id}/prefs", put(remote_device_prefs_put))
+        .route("/api/ships", get(ships))
         .route("/api/trade", get(trade))
         .route("/api/game/enable", post(game_enable))
         .route("/api/settings", post(settings_update))
@@ -262,6 +295,96 @@ async fn layouts_reset(
         .map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()))?;
     app.broadcast_layouts();
     Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+fn sanitize_prefs(mut prefs: DevicePrefs) -> Result<DevicePrefs, (StatusCode, Json<Value>)> {
+    if prefs.rules.len() > 64 {
+        return Err(fail(StatusCode::BAD_REQUEST, "too_many_rules"));
+    }
+    prefs.layout_id = prefs
+        .layout_id
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    prefs.rules = prefs
+        .rules
+        .into_iter()
+        .map(|mut r| {
+            r.id = r.id.trim().chars().take(64).collect();
+            r.layout_id = r.layout_id.trim().chars().take(64).collect();
+            r.trigger = r.trigger.trim().chars().take(32).collect();
+            r.value = r.value.trim().chars().take(120).collect();
+            LayoutRule { ..r }
+        })
+        .filter(|r| !r.id.is_empty() && !r.layout_id.is_empty() && !r.trigger.is_empty())
+        .collect();
+    Ok(prefs)
+}
+
+async fn device_prefs_get(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> ApiResult {
+    let id = identify(&app, peer, &headers, None);
+    require(id.access(), Access::Device)?;
+    let prefs = app.device_prefs(id.device_id()).unwrap_or_default();
+    Ok(Json(prefs).into_response())
+}
+
+async fn device_prefs_put(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<DevicePrefs>,
+) -> ApiResult {
+    let id = identify(&app, peer, &headers, None);
+    require(id.access(), Access::Device)?;
+    let prefs = sanitize_prefs(body)?;
+    if !app.set_device_prefs(id.device_id(), prefs.clone()) {
+        return Err(fail(StatusCode::NOT_FOUND, "device_not_found"));
+    }
+    Ok(Json(prefs).into_response())
+}
+
+async fn remote_device_prefs_put(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Path(target): Path<String>,
+    Json(body): Json<DevicePrefs>,
+) -> ApiResult {
+    guard!(app, peer, headers, Access::Local);
+    let prefs = sanitize_prefs(body)?;
+    let device_id = if target == "local" { None } else { Some(target.as_str()) };
+    if !app.set_device_prefs(device_id, prefs.clone()) {
+        return Err(fail(StatusCode::NOT_FOUND, "device_not_found"));
+    }
+    Ok(Json(prefs).into_response())
+}
+
+async fn ships(
+    State(app): State<SharedApp>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> ApiResult {
+    guard!(app, peer, headers, Access::Device);
+    let mut names = app.uex.vehicle_names();
+    let live_ship = app
+        .live
+        .borrow()
+        .snapshot
+        .fields
+        .get("veh_name")
+        .and_then(|r| r.s.as_deref().or(Some(r.x.as_str())))
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && *s != "—")
+        .map(str::to_owned);
+    if let Some(ship) = live_ship {
+        if !names.iter().any(|n| n.eq_ignore_ascii_case(&ship)) {
+            names.insert(0, ship);
+        }
+    }
+    Ok(Json(names).into_response())
 }
 
 #[derive(Deserialize)]
@@ -441,6 +564,7 @@ async fn pair_claim(State(app): State<SharedApp>, Json(body): Json<ClaimBody>) -
         token_hash: hash_token(&token),
         created_unix: now_unix(),
         last_seen_unix: now_unix(),
+        prefs: DevicePrefs::default(),
     };
     app.settings.write().remote.devices.push(device);
     app.save_settings();
@@ -516,28 +640,29 @@ async fn ws(
     Query(q): Query<WsQuery>,
     upgrade: WebSocketUpgrade,
 ) -> Response {
-    let level = access(&app, peer, &headers, q.token.as_deref());
-    if level == Access::Anonymous {
+    let identity = identify(&app, peer, &headers, q.token.as_deref());
+    if identity == Identity::Anonymous {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    if level == Access::Device {
-        if let Some(token) = &q.token {
-            let hash = hash_token(token);
-            let mut s = app.settings.write();
-            if let Some(d) = s.remote.devices.iter_mut().find(|d| d.token_hash == hash) {
-                d.last_seen_unix = now_unix();
-            }
-            drop(s);
-            app.save_settings();
+    if let Identity::Device(ref dev_id) = identity {
+        let mut s = app.settings.write();
+        if let Some(d) = s.remote.devices.iter_mut().find(|d| d.id == *dev_id) {
+            d.last_seen_unix = now_unix();
         }
+        drop(s);
+        app.save_settings();
     }
-    upgrade.on_upgrade(move |socket| client(app, socket, level))
+    upgrade.on_upgrade(move |socket| client(app, socket, identity))
 }
 
-async fn client(app: SharedApp, mut socket: WebSocket, level: Access) {
+async fn client(app: SharedApp, mut socket: WebSocket, identity: Identity) {
+    let level = identity.access();
+    let device_prefs = app.device_prefs(identity.device_id()).unwrap_or_default();
     let hello = json!({
         "t": "hello",
         "access": format!("{level:?}").to_lowercase(),
+        "device_id": identity.device_id(),
+        "device_prefs": device_prefs,
         "state": app.state(),
         "layouts": app.layouts.all(),
         "events": app.events.lock().recent(),

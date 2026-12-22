@@ -181,6 +181,21 @@ select option {
   text-transform: uppercase;
   color: #e6f8ff;
 }
+.layout-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.auto-badge {
+  color: var(--ok);
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(61, 220, 151, 0.7);
+}
+.icon-btn.auto-armed {
+  border-color: rgba(61, 220, 151, 0.55);
+  color: var(--ok);
+}
 .layout-select {
   max-width: 40vw;
   text-transform: uppercase;
@@ -1701,6 +1716,97 @@ button.w-field-action.fb-err {
   padding: 6px 0;
   border-bottom: 1px solid rgba(23, 66, 90, 0.6);
 }
+.device-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.device-layout-select {
+  max-width: 170px;
+  font-size: 13px;
+  padding: 4px 6px;
+}
+
+.auto-modal {
+  width: min(760px, 95vw);
+}
+.auto-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.auto-modal-head h3 {
+  margin: 0;
+}
+.auto-note,
+.auto-hint {
+  margin: 4px 0 8px;
+}
+.auto-divider {
+  border-top: 1px solid var(--line);
+  margin: 12px 0 8px;
+}
+.auto-live {
+  padding: 6px 10px;
+  margin: 6px 0;
+  background: rgba(3, 12, 20, 0.7);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.rule-row {
+  display: grid;
+  grid-template-columns: auto minmax(145px, 1.1fr) minmax(150px, 1.2fr) auto minmax(140px, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  background: rgba(3, 12, 20, 0.6);
+  border: 1px solid var(--line);
+}
+.rule-row.is-disabled {
+  opacity: 0.55;
+}
+.rule-ship-input {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.rule-ship-input input {
+  flex: 1;
+}
+.rule-arrow {
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+}
+.rule-controls {
+  display: flex;
+  gap: 4px;
+}
+.auto-add-row {
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .rule-row {
+    grid-template-columns: auto 1fr;
+  }
+  .rule-arrow {
+    display: none;
+  }
+  .rule-controls {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
 
 .modal {
   position: absolute;
@@ -1810,7 +1916,22 @@ button.w-field-action.fb-err {
     gap: 8px;
     padding: 6px 8px;
   }
-  .layout-select {
+  .layout-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.auto-badge {
+  color: var(--ok);
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(61, 220, 151, 0.7);
+}
+.icon-btn.auto-armed {
+  border-color: rgba(61, 220, 151, 0.55);
+  color: var(--ok);
+}
+.layout-select {
     max-width: 44vw;
   }
 }

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type {
   Access,
   ContractInfo,
+  DevicePrefs,
   FieldInfo,
   LayoutDoc,
   LocationInfo,
@@ -9,6 +10,12 @@ import type {
   Reading,
   StateView,
 } from './types'
+
+export const DEFAULT_DEVICE_PREFS: DevicePrefs = {
+  layout_id: null,
+  auto_switch: true,
+  rules: [],
+}
 
 /** A game event detected by the backend and shared by every device. */
 export interface FeedEvent {
@@ -32,6 +39,9 @@ interface ActionPulse {
 interface Store {
   link: 'connecting' | 'online' | 'offline'
   access: Access | null
+  deviceId: string | null
+  devicePrefs: DevicePrefs
+  devicePrefsLoaded: boolean
   state: StateView | null
   fieldDefs: Record<string, FieldInfo>
   readings: Record<string, Reading>
@@ -52,12 +62,16 @@ interface Store {
   setAccess: (access: Access) => void
   setState: (state: StateView) => void
   setLayouts: (layouts: LayoutDoc[]) => void
+  setDevicePrefs: (prefs: DevicePrefs) => void
   receive: (msg: any) => void
 }
 
 export const useStore = create<Store>((set, get) => ({
   link: 'connecting',
   access: null,
+  deviceId: null,
+  devicePrefs: DEFAULT_DEVICE_PREFS,
+  devicePrefsLoaded: false,
   state: null,
   fieldDefs: {},
   readings: {},
@@ -76,6 +90,7 @@ export const useStore = create<Store>((set, get) => ({
   setAccess: (access) => set({ access }),
   setState: (state) => set({ state }),
   setLayouts: (layouts) => set({ layouts }),
+  setDevicePrefs: (devicePrefs) => set({ devicePrefs, devicePrefsLoaded: true }),
   receive: (msg) => {
     switch (msg.t) {
       case 'hello': {
@@ -84,11 +99,21 @@ export const useStore = create<Store>((set, get) => ({
         set({
           link: 'online',
           access: msg.access,
+          deviceId: msg.device_id ?? null,
+          devicePrefs: msg.device_prefs ?? DEFAULT_DEVICE_PREFS,
+          devicePrefsLoaded: true,
           state: msg.state,
           layouts: msg.layouts,
           fieldDefs: defs,
           events: msg.events ?? [],
         })
+        break
+      }
+      case 'device_prefs': {
+        const targetId = msg.device_id ?? null
+        if (targetId === get().deviceId) {
+          set({ devicePrefs: msg.prefs ?? DEFAULT_DEVICE_PREFS, devicePrefsLoaded: true })
+        }
         break
       }
       case 'state':
